@@ -2,7 +2,7 @@
 
 Use `UI/GridView<TRow>` for tabular window content. `TRow` is a reference type;
 it can be a game object or a window-specific row model. Inventory and chests use
-`GridView<Item>`. A Livestock window can supply its own animal rows and columns.
+`GridView<Item>`. Livestock supplies its own animal rows and columns.
 
 Define columns with `GridColumn<TRow>.Create<TKey>`. Each column supplies a heading,
 preferred/minimum width, display text, and a typed sort key. Use numeric keys for
@@ -28,17 +28,15 @@ In the window's `DrawContent`:
 Forward content clicks, drags, drag completion, and wheel input to `ReceiveClick`,
 `Drag`, `EndDrag`, and `ReceiveScroll`. The grid owns ascending/descending toggles,
 header arrows, paired column resizing, row layout, backgrounds, and the scrollbar.
-State belongs to each grid instance; the column count is unrestricted.
+Each grid owns its selection-independent layout state. Grid, tree and document views use the same scrollbar geometry. Inventory and Trade use `RowSelection<TRow>` to retain identity across sorts and dispatch actions in source order.
 
 Forward `GetContextMenuItems` to `GetHeaderContextMenuItems` before checking row
 actions. Right-clicking any visible header returns a checkbox menu for all columns.
 At least one column stays visible. Hidden columns keep their preferred widths and
 return in their original order; resizing pairs adjacent visible columns. Hiding
-the sorted column restores source order. Forward the window's
-`ConfigureColumnVisibility` to the grid so the desktop manager restores choices
-and saves each toggle in `ModConfig.WindowHiddenColumns`, keyed by farmer and
-window ID. Inventory and chest inventory have separate choices; all chests share
-the chest window's choices. These survive closing windows and game reloads.
+the sorted column restores source order. Expose the grid through the window's `Columns` property. The manager restores column
+visibility and preferred widths on first open. Settings use the farmer, window and stable
+column IDs. All chest inventories share a window ID, separate from the backpack.
 Obsolete column IDs are ignored, new columns start visible, and a config hiding
 every column restores the first header so the menu remains accessible.
 
@@ -48,7 +46,7 @@ Auto-hides are unsaved, never fire the visibility callback, keep the saved
 preference for when the column has content again, and reset sort if the sorted
 column auto-hides.
 
-Also forward `ConfigureColumnWidths` to the grid. The desktop manager restores
+The desktop manager restores
 preferred widths from `ModConfig.WindowColumnWidths`, keyed by farmer, window ID,
 and stable column ID, and saves them once at the end of a divider drag. Widths
 survive closing windows and game reloads, including hidden columns. Inventory and

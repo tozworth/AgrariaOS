@@ -14,7 +14,7 @@ partial class OptionsWindow
         drawnRows.Clear();
         scrollTrack = scrollThumb = rowsBounds = paneBounds = treeBounds = Rectangle.Empty;
         rowHeight = Math.Max(30, UiText.LineHeight(config.FontScale) + 10);
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         int treeWidth = Math.Min(GetTreeWidth(config),
             Math.Max(contentBounds.Width / 3, contentBounds.Width - GetMinimumPaneWidth(config)));
         treeBounds = new Rectangle(contentBounds.X, contentBounds.Y, treeWidth, contentBounds.Height);
@@ -57,11 +57,8 @@ partial class OptionsWindow
         scrollTrack = new Rectangle(rowsBounds.Right + 3, rowsBounds.Y, 6, rowsBounds.Height);
         if (MaxFirstRow > 0)
         {
-            int height = Math.Min(scrollTrack.Height, Math.Max(16, scrollTrack.Height * visibleRows / options.Count));
-            int y = scrollTrack.Y + (int)Math.Round((scrollTrack.Height - height) * firstRow / (double)MaxFirstRow);
-            scrollThumb = new Rectangle(scrollTrack.X, y, scrollTrack.Width, height);
-            batch.Draw(Game1.staminaRect, scrollTrack, UiStyle.Border * (config.Opacity * 0.45f));
-            batch.Draw(Game1.staminaRect, scrollThumb, UiStyle.Muted * config.Opacity);
+            scrollThumb = ScrollBar.GetThumb(scrollTrack, firstRow, visibleRows, options.Count);
+            ScrollBar.Draw(batch, scrollTrack, scrollThumb, config.Opacity);
         }
         if (dropdown.IsOpen && dropdownOption != null)
         {

@@ -3,7 +3,6 @@ using AgrariaOS.Mail;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
 
 namespace AgrariaOS.Desktop.Windows;
@@ -97,7 +96,7 @@ internal sealed partial class MailWindow : OsWindow
             return;
         int treeWidth = Math.Clamp(contentBounds.Width / 5, 110, 160);
         treeBounds = new Rectangle(contentBounds.X, contentBounds.Y, treeWidth, contentBounds.Height);
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         tree.Draw(batch, treeBounds, rowHeight, config, cursor, "");
         batch.Draw(Game1.staminaRect, new Rectangle(treeBounds.Right + 1, contentBounds.Y, 1, contentBounds.Height), UiStyle.Border * config.Opacity);
         contentBounds = new Rectangle(treeBounds.Right + Divider, contentBounds.Y,
@@ -161,13 +160,8 @@ internal sealed partial class MailWindow : OsWindow
             ScrollbarWidth - 4, previewRowsBounds.Height);
         if (MaxPreviewFirstLine > 0 && previewScrollTrack.Height > 0)
         {
-            int height = Math.Min(previewScrollTrack.Height,
-                Math.Max(16, previewScrollTrack.Height * previewVisibleLines / Math.Max(1, previewLines.Count)));
-            int y = previewScrollTrack.Y + (int)Math.Round(
-                (previewScrollTrack.Height - height) * (double)previewFirstLine / MaxPreviewFirstLine);
-            previewScrollThumb = new Rectangle(previewScrollTrack.X, y, previewScrollTrack.Width, height);
-            batch.Draw(Game1.staminaRect, previewScrollTrack, UiStyle.Border * (config.Opacity * 0.45f));
-            batch.Draw(Game1.staminaRect, previewScrollThumb, UiStyle.Muted * config.Opacity);
+            previewScrollThumb = ScrollBar.GetThumb(previewScrollTrack, previewFirstLine, previewVisibleLines, previewLines.Count);
+            ScrollBar.Draw(batch, previewScrollTrack, previewScrollThumb, config.Opacity);
         }
 
         string title = UiText.Fit(previewTitle, Math.Max(0, previewBounds.Width - Padding * 2 - 1), config.FontScale);
@@ -262,27 +256,20 @@ internal sealed partial class MailWindow : OsWindow
         }
         if (!previewScrollThumb.IsEmpty && previewScrollTrack.Contains(cursor))
         {
-            previewScrollDragOffset = previewScrollThumb.Contains(cursor)
-                ? cursor.Y - previewScrollThumb.Y : previewScrollThumb.Height / 2;
+            previewScrollDragOffset = ScrollBar.GrabOffset(previewScrollThumb, cursor);
             DragContent(cursor);
         }
     }
 
     internal override ContextMenuItem[]? GetContextMenuItems(Point cursor) => grid.GetHeaderContextMenuItems(cursor);
-    internal override void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged)
-        => grid.ConfigureColumnVisibility(hiddenColumns, onChanged);
-
-    internal override void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged)
-        => grid.ConfigureColumnWidths(widths, onChanged);
+    internal override IGridColumns Columns => grid;
     internal override void DragContent(Point cursor)
     {
         tree.Drag(cursor);
         grid.Drag(cursor);
         if (previewScrollDragOffset.HasValue && previewScrollTrack.Height > previewScrollThumb.Height)
         {
-            double fraction = (double)(cursor.Y - previewScrollDragOffset.Value - previewScrollTrack.Y)
-                / (previewScrollTrack.Height - previewScrollThumb.Height);
-            previewFirstLine = (int)Math.Round(Math.Clamp(fraction, 0, 1) * MaxPreviewFirstLine);
+            previewFirstLine = ScrollBar.RowAt(previewScrollTrack, previewScrollThumb, cursor.Y - previewScrollDragOffset.Value, MaxPreviewFirstLine);
         }
     }
     internal override void EndContentDrag()
@@ -296,7 +283,7 @@ internal sealed partial class MailWindow : OsWindow
         if (delta == 0)
             return;
         Point cursor;
-        try { cursor = new Point(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true)); }
+        try { cursor = UiInput.Cursor; }
         catch { return; }
         if (treeBounds.Contains(cursor))
         {

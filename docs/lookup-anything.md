@@ -18,8 +18,7 @@ The generic popup expires
 when the farmer moves, changes held items, changes location/day, or the world viewport moves.
 
 Info uses one desktop window; another lookup or a linked field replaces its page. Drag its
-title bar to move it, use the minus button to minimize, and right-click the Pelicom rail for
-**Restore [item name]**. The close button or focused Escape closes it. Wheel, Up/Down, and
+title bar to move it, use the minus button to minimize, and choose **Show Info** on a subject to reopen it. The close button or focused Escape closes it. Wheel, Up/Down, and
 Page Up/Down scroll the content. The window cannot be resized by the user; it automatically
 fits a smaller viewport and saves its position. Location/day changes close stale information.
 

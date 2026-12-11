@@ -3,13 +3,12 @@ using AgrariaOS.Mining;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
 using System.Globalization;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class MiningLedgerWindow : OsWindow
+partial class MiningLedgerWindow
 {
     private static MiningRow[] BuildRows(MiningLedger.FarmerDay day, bool knowsPrices)
     {
@@ -102,5 +101,4 @@ partial class MiningLedgerWindow : OsWindow
             Value = value;
         }
     }
-
 }

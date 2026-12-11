@@ -1,8 +1,6 @@
 using Microsoft.Xna.Framework;
 using StardewValley;
-using StardewValley.Pathfinding;
 using StardewValley.Tools;
-using StardewValley.Characters;
 
 namespace AgrariaOS.Movement;
 
@@ -35,13 +33,11 @@ partial class ClickToMove
         Farmer who = Game1.player;
         if (location != Game1.currentLocation || day != Game1.stats.DaysPlayed)
         {
-            LastDebug = "Repeat cleared: location/day changed";
             Cancel();
             return;
         }
         if (who.controller != null && who.controller != controller)
         {
-            LastDebug = "Repeat cleared: foreign controller";
             Cancel();
             return;
         }
@@ -60,7 +56,6 @@ partial class ClickToMove
         catch { valid = false; }
         if (!valid || repeatSwings >= MaxSwingsPerTool)
         {
-            LastDebug = $"Repeat done: valid={valid} swings={repeatSwings}";
             repeatTool = null;
             farmer = null;
             location = null;
@@ -116,5 +111,4 @@ partial class ClickToMove
         startedTool = null;
         toolRequest = null;
     }
-
 }

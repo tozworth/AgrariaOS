@@ -35,7 +35,7 @@ partial class OptionsWindow
         if (!leftClick) return;
         if (!scrollThumb.IsEmpty && scrollTrack.Contains(cursor))
         {
-            scrollDragOffset = scrollThumb.Contains(cursor) ? cursor.Y - scrollThumb.Y : scrollThumb.Height / 2;
+            scrollDragOffset = ScrollBar.GrabOffset(scrollThumb, cursor);
             DragContent(cursor);
             return;
         }
@@ -166,9 +166,7 @@ partial class OptionsWindow
         if (sliderDrag != null) ChangeSlider(sliderDrag, cursor);
         if (scrollDragOffset.HasValue && scrollTrack.Height > scrollThumb.Height)
         {
-            double fraction = (cursor.Y - scrollDragOffset.Value - scrollTrack.Y)
-                / (double)(scrollTrack.Height - scrollThumb.Height);
-            firstRow = (int)Math.Round(Math.Clamp(fraction, 0, 1) * MaxFirstRow);
+            firstRow = ScrollBar.RowAt(scrollTrack, scrollThumb, cursor.Y - scrollDragOffset.Value, MaxFirstRow);
         }
     }
 
@@ -187,7 +185,7 @@ partial class OptionsWindow
     {
         if (delta == 0) return;
         if (dropdown.IsOpen) { dropdown.ReceiveScroll(delta); return; }
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         if (treeBounds.Contains(cursor)) tree.ReceiveScroll(delta);
         else if (paneBounds.Contains(cursor))
         {

@@ -1,14 +1,12 @@
 using AgrariaOS.Configuration;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class NotesWindow : OsWindow
+partial class NotesWindow
 {
     private List<NoteRecord> Docs()
     {
@@ -144,5 +142,4 @@ partial class NotesWindow : OsWindow
         saveConfig();
         firstItem = int.MaxValue;
     }
-
 }

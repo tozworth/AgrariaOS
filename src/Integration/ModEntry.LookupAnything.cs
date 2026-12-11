@@ -57,12 +57,12 @@ public sealed partial class ModEntry
         uint day = Game1.stats.DaysPlayed;
         Item? held = farmer.CurrentItem;
         xTile.Dimensions.Rectangle viewport = Game1.viewport;
-        bool IsCurrent() => UsePelicom && pelicom.Value.IsInteractive && Context.IsPlayerFree
+        bool IsCurrent() => UsePelicom && Screen.Pelicom.IsInteractive && Context.IsPlayerFree
             && Game1.player == farmer && Game1.currentLocation == location && Game1.stats.DaysPlayed == day
             && farmer.TilePoint == tile && ReferenceEquals(farmer.CurrentItem, held) && Game1.viewport.Equals(viewport);
 
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
-        bool shown = windowManager.Value.ShowContextMenu(cursor,
+        Point cursor = UiInput.Cursor;
+        bool shown = Screen.Desktop.ShowContextMenu(cursor,
             Array.Empty<ContextMenuItem>(), isValid: IsCurrent,
             info: new ContextMenuInfo(() => subject, IsCurrent));
         if (shown)

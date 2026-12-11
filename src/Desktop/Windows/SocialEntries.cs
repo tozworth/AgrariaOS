@@ -1,7 +1,3 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Hud;
-using AgrariaOS.Integration;
-using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -12,7 +8,7 @@ using StardewValley.Menus;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class SocialWindow : OsWindow
+partial class SocialWindow
 {
     private static List<SocialPage.SocialEntry> GetEntries()
     {
@@ -194,5 +190,4 @@ partial class SocialWindow : OsWindow
         try { Game1.activeClickableMenu = new ProfileMenu(entry, entries); }
         catch { }
     }
-
 }

@@ -126,7 +126,7 @@ internal sealed class ChatWindow : OsWindow
 
     protected override void DrawContent(SpriteBatch batch, Rectangle contentBounds, ModConfig config)
     {
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         Rectangle body = tabs.Draw(batch, contentBounds, config, cursor);
         composerBounds = sendBounds = rowsBounds = scrollTrack = scrollThumb = Rectangle.Empty;
         int lineHeight = UiText.LineHeight(config.FontScale);
@@ -141,12 +141,8 @@ internal sealed class ChatWindow : OsWindow
         if (hasScrollbar && rowsBounds.Height > 0)
         {
             scrollTrack = new Rectangle(rowsBounds.Right + 3, rowsBounds.Y, ScrollbarWidth - 4, rowsBounds.Height);
-            int height = Math.Min(scrollTrack.Height, Math.Max(16, scrollTrack.Height * visibleLines / Math.Max(1, lines.Count)));
-            int y = scrollTrack.Y + (MaxFirstLine == 0 ? 0
-                : (int)Math.Round((scrollTrack.Height - height) * (double)firstLine / MaxFirstLine));
-            scrollThumb = new Rectangle(scrollTrack.X, y, scrollTrack.Width, height);
-            batch.Draw(Game1.staminaRect, scrollTrack, UiStyle.Border * (config.Opacity * 0.45f));
-            batch.Draw(Game1.staminaRect, scrollThumb, UiStyle.Muted * config.Opacity);
+            scrollThumb = ScrollBar.GetThumb(scrollTrack, firstLine, visibleLines, lines.Count);
+            ScrollBar.Draw(batch, scrollTrack, scrollThumb, config.Opacity);
         }
         if (History.Entries.Count == 0)
             DrawCenteredText(batch, canCompose ? "No messages this session." : "No local dialogue this session.", rowsBounds, UiStyle.Muted, config);
@@ -216,7 +212,7 @@ internal sealed class ChatWindow : OsWindow
         }
         else if (MaxFirstLine > 0 && !scrollThumb.IsEmpty && scrollTrack.Contains(cursor))
         {
-            scrollDragOffset = scrollThumb.Contains(cursor) ? cursor.Y - scrollThumb.Y : scrollThumb.Height / 2;
+            scrollDragOffset = ScrollBar.GrabOffset(scrollThumb, cursor);
             DragContent(cursor);
         }
     }
@@ -245,8 +241,7 @@ internal sealed class ChatWindow : OsWindow
     {
         if (scrollDragOffset.HasValue && scrollTrack.Height > scrollThumb.Height)
         {
-            double fraction = (double)(cursor.Y - scrollDragOffset.Value - scrollTrack.Y) / (scrollTrack.Height - scrollThumb.Height);
-            firstLine = (int)Math.Round(Math.Clamp(fraction, 0, 1) * MaxFirstLine);
+            firstLine = ScrollBar.RowAt(scrollTrack, scrollThumb, cursor.Y - scrollDragOffset.Value, MaxFirstLine);
             followTail = firstLine == MaxFirstLine;
         }
     }

@@ -120,12 +120,6 @@ internal sealed partial class NotesWindow : OsWindow
         UnfocusAll();
     }
 
-
-
-
-
-
-
     protected override void DrawContent(SpriteBatch batch, Rectangle contentBounds, ModConfig config)
     {
         List<NoteRecord> docs = Docs();
@@ -134,7 +128,7 @@ internal sealed partial class NotesWindow : OsWindow
         NoteRecord? doc = tree.SelectedId == null ? null : docs.FirstOrDefault(candidate => candidate.Id == tree.SelectedId);
         EnsureBound(doc);
         Point cursor;
-        try { cursor = new Point(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true)); }
+        try { cursor = UiInput.Cursor; }
         catch { cursor = Point.Zero; }
 
         treeBounds = detailBounds = titleBounds = bodyBounds
@@ -198,7 +192,6 @@ internal sealed partial class NotesWindow : OsWindow
         DrawTodoItems(batch, doc, itemsBounds, cursor, config);
     }
 
-
     internal override void ReceiveContentClick(Point cursor, bool leftClick)
     {
         if (!leftClick)
@@ -241,7 +234,7 @@ internal sealed partial class NotesWindow : OsWindow
         }
         if (!itemScrollThumb.IsEmpty && itemScrollTrack.Contains(cursor))
         {
-            itemScrollDragOffset = itemScrollThumb.Contains(cursor) ? cursor.Y - itemScrollThumb.Y : itemScrollThumb.Height / 2;
+            itemScrollDragOffset = ScrollBar.GrabOffset(itemScrollThumb, cursor);
             DragContent(cursor);
             return;
         }
@@ -283,9 +276,7 @@ internal sealed partial class NotesWindow : OsWindow
         focusedEntry?.DragSelection(cursor, fieldBounds, config);
         if (itemScrollDragOffset.HasValue && !itemScrollTrack.IsEmpty && itemScrollTrack.Height > itemScrollThumb.Height)
         {
-            double fraction = (double)(cursor.Y - itemScrollDragOffset.Value - itemScrollTrack.Y)
-                / (itemScrollTrack.Height - itemScrollThumb.Height);
-            firstItem = (int)Math.Round(Math.Clamp(fraction, 0, 1) * Math.Max(0, lastItemCount - lastVisibleItems));
+            firstItem = ScrollBar.RowAt(itemScrollTrack, itemScrollThumb, cursor.Y - itemScrollDragOffset.Value, Math.Max(0, lastItemCount - lastVisibleItems));
         }
     }
 
@@ -301,7 +292,7 @@ internal sealed partial class NotesWindow : OsWindow
         if (delta == 0)
             return;
         Point cursor;
-        try { cursor = new Point(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true)); }
+        try { cursor = UiInput.Cursor; }
         catch { return; }
         int steps = Math.Max(1, Math.Abs(delta) / 120);
         if (treeBounds.Contains(cursor))
@@ -311,7 +302,4 @@ internal sealed partial class NotesWindow : OsWindow
         else if (bodyBounds.Contains(cursor))
             bodyEntry.ReceiveScroll(delta);
     }
-
-
-
 }

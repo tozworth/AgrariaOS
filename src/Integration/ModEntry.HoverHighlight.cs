@@ -1,3 +1,4 @@
+using AgrariaOS.UI;
 using AgrariaOS.Hud;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -18,7 +19,7 @@ public sealed partial class ModEntry
                 return;
             if (Game1.activeClickableMenu != null || Game1.IsChatting || Game1.eventUp || Game1.currentMinigame != null)
                 return;
-            Point cursorUi = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+            Point cursorUi = UiInput.Cursor;
             try
             {
                 if (Game1.onScreenMenus.Any(menu => (Game1.IsHudDrawn || menu == Game1.chatBox)
@@ -28,13 +29,13 @@ public sealed partial class ModEntry
             catch { }
             try
             {
-                if (pelicom.Value.IsInteractive && pelicom.Value.isWithinBounds(cursorUi.X, cursorUi.Y))
+                if (Screen.Pelicom.IsInteractive && Screen.Pelicom.isWithinBounds(cursorUi.X, cursorUi.Y))
                     return;
             }
             catch { }
             try
             {
-                if (windowManager.Value.IsContextMenuOpen || windowManager.Value.IsOverWindow(cursorUi))
+                if (Screen.Desktop.IsContextMenuOpen || Screen.Desktop.IsOverWindow(cursorUi))
                     return;
             }
             catch { }

@@ -8,11 +8,7 @@ The game does not expose a destination for every scripted action. A small action
 
 Right-click **Interact** chooses a reachable entrance tile and calls the location's normal `checkAction` on arrival. Native opening hours, friendship/key requirements, construction restrictions, unlock messages and location overrides therefore remain responsible for access. Locked entrances are still listed. Road exits walk into the native collision trigger, including a trigger just outside the map; touch warps walk onto their tile and let the normal location update handle them. No direct teleport or repeated touch action is dispatched. Map changes invalidate remaining queued work as usual.
 
-## Verification
-
-Built with `build.ps1` against installed Stardew Valley 1.6.15 / SMAPI 4.5.2. The ignored `.artifacts/warp-check` harness passed 53 checks using seven installed maps and a synthetic custom map: grouped manholes/doors/roads, separate exits, tile-sheet properties, NPC-only exclusions, stable keys, reachable door sides, building door movement/removal, changed actions, native callback dispatch, off-map endpoints for direct and queued Interact, disabled warps, touch behavior, map-change invalidation and Overview row integration. Native lock responses are simulated; visible movement, fades and dialogs need a loaded-save check. Existing Overview (59), collection/animal/bulk queue (135), and path selection/route (167 plus existing path checks) harnesses passed.
-
-After normal installation and launch, check:
+## Loaded-save checks
 
 - Town: one Sewer row for the manhole and one row per road opening; multi-tile doors such as Pierre's share a row. Interact with a shop during and outside opening hours.
 - Sewer: Interact without the Rusty Key, with the key before first unlocking, and after unlocking. Confirm vanilla messages and the normal follow-up interaction.

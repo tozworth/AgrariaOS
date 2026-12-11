@@ -9,15 +9,14 @@ public sealed partial class ModEntry
     private bool desktopPausePatchesInstalled;
 
     private bool HasDesktopFocus => desktopPausePatchesInstalled && UsePelicom
-        && windowManager.Value.HasDesktopFocus;
+        && Screen.Desktop.HasDesktopFocus;
 
-    private void InstallDesktopPausePatches()
+    private void InstallDesktopPausePatches(Harmony harmony)
     {
         if (!patchInstalled)
             return;
         try
         {
-            var harmony = new Harmony(ModManifest.UniqueID);
             harmony.Patch(AccessTools.DeclaredMethod(typeof(Game1), nameof(Game1.shouldTimePass)),
                 postfix: new HarmonyMethod(typeof(ModEntry), nameof(DesktopTimePassPostfix)));
             harmony.Patch(AccessTools.DeclaredMethod(typeof(Farmer), nameof(Farmer.MovePosition)),
@@ -49,7 +48,7 @@ public sealed partial class ModEntry
     }
 
     private static bool DesktopMovementPrefix(Farmer __instance)
-        => __instance != Game1.player || !(Instance.HasDesktopFocus || Instance.boxSelectDrag.Value.IsActive);
+        => __instance != Game1.player || !(Instance.HasDesktopFocus || Instance.Screen.BoxSelectDrag.IsActive);
 
     private static bool DesktopActionPrefix(ref bool __result)
     {

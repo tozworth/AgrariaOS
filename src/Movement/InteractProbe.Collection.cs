@@ -1,12 +1,8 @@
 using Microsoft.Xna.Framework;
 using StardewValley;
-using StardewValley.Buildings;
-using StardewValley.Characters;
 using StardewValley.GameData.Crops;
-using StardewValley.Locations;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
-using StardewValley.Tools;
 
 namespace AgrariaOS.Movement;
 
@@ -97,5 +93,4 @@ internal static partial class InteractProbe
 
     private static InteractRequest ForCollectionTile(Point tile, Func<bool> valid, Action<Farmer> perform)
         => new(new ApproachTarget(new Rectangle(tile.X, tile.Y, 1, 1), valid), () => tile, valid, perform);
-
 }

@@ -1,7 +1,5 @@
 using Microsoft.Xna.Framework;
 using StardewValley;
-using StardewValley.Pathfinding;
-using StardewValley.Tools;
 using StardewValley.Characters;
 
 namespace AgrariaOS.Movement;
@@ -99,19 +97,16 @@ partial class ClickToMove
         // Idle with no active leg: start immediately so single clicks keep the old feel.
         if (!IsBusy && startImmediately)
         {
-            LastDebug = $"Enqueue idle->Start click={step.Clicked}";
             if (step.Request != null)
                 return StartInteract(step.Request, step.Clicked);
             return Start(step.Clicked);
         }
         if (!extendedQueue() && TotalCount >= MaxQueued)
         {
-            LastDebug = $"Enqueue rejected (full): total={TotalCount} click={step.Clicked}";
             Game1.playSound("cancel");
             return true;
         }
         pending.Enqueue(step);
-        LastDebug = $"Enqueued click={step.Clicked} target={step.Target?.GetType().Name ?? (step.Request != null ? "interact" : "move")} total={TotalCount}";
         Game1.playSound("smallSelect");
         return true;
     }
@@ -312,9 +307,7 @@ partial class ClickToMove
             pending.Enqueue(new QueuedStep(request.Tile(), request.Move, request, null,
                 here, Game1.stats.DaysPlayed) { PlannedTile = stop.Tile });
         }
-        LastDebug = $"Queued planned batch: requested={batch.Count} reachable={route.Count} total={TotalCount}";
         Game1.playSound("smallSelect");
         return true;
     }
-
 }

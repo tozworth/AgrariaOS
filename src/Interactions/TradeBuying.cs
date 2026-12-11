@@ -1,9 +1,6 @@
-using System.Globalization;
-using System.Reflection;
 using AgrariaOS.Wallet;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Locations;
 using StardewValley.Menus;
 using StardewValley.Triggers;
 
@@ -155,7 +152,7 @@ internal static partial class TradeActions
             shop.ConsumeTradeItem(tradeItem, tradeNeed);
 
         bool consumed = false;
-        try { consumed = !_isStorageShop(shop) && salable.actionWhenPurchased(shop.ShopId); }
+        try { consumed = !HasStorageShopFlag(shop) && salable.actionWhenPurchased(shop.ShopId); }
         catch { consumed = false; }
 
         if (consumed)
@@ -230,5 +227,4 @@ internal static partial class TradeActions
         NoteTradeGold(farmer, shop, goldBefore, name, totalItems);
         return new BuyResult(null, status, shouldClose);
     }
-
 }

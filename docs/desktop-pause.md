@@ -8,13 +8,9 @@ Online multiplayer keeps the shared world running, with only the local farmer's 
 
 ## Implementation
 
-`Desktop/WindowManager.cs` owns focus and gesture/transfer capture. `ModEntry.cs` releases focus only after desktop, Pelicom and native HUD hit testing has ruled out a UI click. `Integration/ModEntry.DesktopPause.cs` extends `Game1.shouldTimePass`, guards local farmer movement and world actions, and consumes world control bindings before vanilla input runs. It does not replace the active menu or mutate the game's movement/pause flags. The window update loop and chest mutex updates keep running.
+`Desktop/WindowManager.cs` owns focus and gesture/transfer capture. `ModEntry.Input.cs` releases focus only after desktop, Pelicom and native HUD hit testing has ruled out a UI click. `Integration/ModEntry.DesktopPause.cs` extends `Game1.shouldTimePass`, guards local farmer movement and world actions, and consumes world control bindings before vanilla input runs. It does not replace the active menu or mutate the game's movement/pause flags. The window update loop and chest mutex updates keep running.
 
-## Verification
-
-Release build targets the installed Stardew Valley 1.6.15 and SMAPI 4.5.2 assemblies. Isolated checks install the Harmony hooks on those assemblies and exercise focus/resume, preserved player-free context, blocked movement/actions, minimization, F8/disabled fallback, multiplayer time authority, drag capture and existing vanilla pauses. These checks do not replace loaded-save or visual verification.
-
-After the next normal launch:
+## Loaded-save checks
 
 1. Open Inventory, Mail and Livestock. Confirm the clock stops, the pause icon appears, and held movement/tool inputs do not affect the world.
 2. Switch, scroll, move and resize windows while paused. Transfer items between backpack and chest, including stack splitting and context actions.

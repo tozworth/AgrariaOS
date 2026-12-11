@@ -141,9 +141,7 @@ internal sealed class TreeView
         scrollTrack = new Rectangle(RowsBounds.Right + 2, RowsBounds.Y, ScrollbarWidth - 4, RowsBounds.Height);
         if (MaxFirstRow > 0)
         {
-            int thumbHeight = Math.Min(scrollTrack.Height, Math.Max(16, scrollTrack.Height * VisibleRows / Math.Max(1, visible.Count)));
-            int thumbY = scrollTrack.Y + (int)Math.Round((scrollTrack.Height - thumbHeight) * (double)FirstRow / MaxFirstRow);
-            scrollThumb = new Rectangle(scrollTrack.X, thumbY, scrollTrack.Width, thumbHeight);
+            scrollThumb = ScrollBar.GetThumb(scrollTrack, FirstRow, VisibleRows, visible.Count);
         }
         return true;
     }
@@ -200,8 +198,7 @@ internal sealed class TreeView
         }
         if (!scrollThumb.IsEmpty)
         {
-            batch.Draw(Game1.staminaRect, scrollTrack, UiStyle.Border * (config.Opacity * 0.45f));
-            batch.Draw(Game1.staminaRect, scrollThumb, UiStyle.Muted * config.Opacity);
+            ScrollBar.Draw(batch, scrollTrack, scrollThumb, config.Opacity);
         }
     }
 
@@ -222,7 +219,7 @@ internal sealed class TreeView
             return false;
         if (!scrollThumb.IsEmpty && scrollTrack.Contains(cursor))
         {
-            scrollDragOffset = scrollThumb.Contains(cursor) ? cursor.Y - scrollThumb.Y : scrollThumb.Height / 2;
+            scrollDragOffset = ScrollBar.GrabOffset(scrollThumb, cursor);
             Drag(cursor);
             return true;
         }
@@ -251,8 +248,7 @@ internal sealed class TreeView
     {
         if (scrollDragOffset.HasValue && scrollTrack.Height > scrollThumb.Height)
         {
-            double fraction = (double)(cursor.Y - scrollDragOffset.Value - scrollTrack.Y) / (scrollTrack.Height - scrollThumb.Height);
-            FirstRow = (int)Math.Round(Math.Clamp(fraction, 0, 1) * MaxFirstRow);
+            FirstRow = ScrollBar.RowAt(scrollTrack, scrollThumb, cursor.Y - scrollDragOffset.Value, MaxFirstRow);
         }
     }
 

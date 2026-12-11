@@ -1,3 +1,4 @@
+using AgrariaOS.UI;
 using AgrariaOS.Configuration;
 using AgrariaOS.Hud;
 using AgrariaOS.Movement;
@@ -12,33 +13,23 @@ public sealed partial class ModEntry
 {
     private bool TryBeginBoxSelectDrag(Vector2 pixel, Point tile)
     {
-        if (worldInteractionsFailed.Value || Game1.player.ActiveObject is StardewValley.Objects.Furniture
+        if (Screen.WorldInteractionsFailed || Game1.player.ActiveObject is StardewValley.Objects.Furniture
             || !Game1.currentLocation.isTileOnMap(tile) || HasManualMovement())
             return false;
-        boxSelectDrag.Value.Begin(Game1.currentLocation, Game1.player, Game1.stats.DaysPlayed, pixel);
+        Screen.BoxSelectDrag.Begin(Game1.currentLocation, Game1.player, Game1.stats.DaysPlayed, pixel);
         Game1.player.Halt();
         return true;
     }
 
     private void UpdateBoxSelectDrag()
     {
-        BoxSelectDrag drag = boxSelectDrag.Value;
+        BoxSelectDrag drag = Screen.BoxSelectDrag;
         if (!drag.IsActive)
             return;
         // Check cancellation before release, so a release over UI or after a warp
         // never commits a stale box. Suppression lasts until physical release.
-        if (!CanSelectCollections || worldInteractionsFailed.Value || config.RightClickDrag != RightClickDragMode.BoxSelect
-            || Helper.Input.IsDown(SButton.LeftShift) || Helper.Input.IsDown(SButton.RightShift)
-            || HasManualMovement() || Game1.activeClickableMenu != null
-            || !drag.Matches(Game1.currentLocation, Game1.player, Game1.stats.DaysPlayed))
-        {
-            drag.Reset();
-            return;
-        }
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
-        if (windowManager.Value.IsOverWindow(cursor)
-            || Game1.onScreenMenus.Any(menu => (Game1.IsHudDrawn || menu == Game1.chatBox)
-                && menu.isWithinBounds(cursor.X, cursor.Y)))
+        if (!CanContinueWorldDrag || Screen.WorldInteractionsFailed || config.RightClickDrag != RightClickDragMode.BoxSelect
+            || !drag.Matches(Game1.currentLocation, Game1.player, Game1.stats.DaysPlayed) || IsOverDragBlockingUi())
         {
             drag.Reset();
             return;
@@ -46,7 +37,7 @@ public sealed partial class ModEntry
         try
         {
             drag.Update(Helper.Input.GetCursorPosition().AbsolutePixels);
-            if (IsMachineCollectButtonHeld(Helper.Input))
+            if (UiInput.IsHeld(Helper.Input, SButton.MouseRight))
             {
                 Helper.Input.Suppress(SButton.MouseRight);
                 return;
@@ -66,16 +57,16 @@ public sealed partial class ModEntry
             if (box)
             {
                 if (requests.Count > 0)
-                    clickToMove.Value.EnqueueInteractions(requests);
+                    Screen.Movement.EnqueueInteractions(requests);
             }
             else if (Probe(anchor) is { } request)
-                clickToMove.Value.EnqueueInteract(request, anchor, startImmediately: CanClickToMove);
+                Screen.Movement.EnqueueInteract(request, anchor, startImmediately: CanClickToMove);
             else
             {
-                bool previous = rightClickAction.Value;
-                rightClickAction.Value = true;
+                bool previous = Screen.RightClickAction;
+                Screen.RightClickAction = true;
                 try { TryShowLookupWorldMenu(); }
-                finally { rightClickAction.Value = previous; }
+                finally { Screen.RightClickAction = previous; }
             }
         }
         catch (Exception ex)
@@ -86,8 +77,8 @@ public sealed partial class ModEntry
 
     private void DrawBoxSelectDrag(SpriteBatch batch)
     {
-        BoxSelectDrag drag = boxSelectDrag.Value;
-        if (!UsePelicom || clickToMoveFailed.Value || !Context.IsWorldReady || !drag.IsActive || !drag.HasDragged)
+        BoxSelectDrag drag = Screen.BoxSelectDrag;
+        if (!UsePelicom || Screen.ClickToMoveFailed || !Context.IsWorldReady || !drag.IsActive || !drag.HasDragged)
             return;
         Rectangle world = drag.Bounds;
         Vector2 local = Game1.GlobalToLocal(Game1.viewport, new Vector2(world.X, world.Y));

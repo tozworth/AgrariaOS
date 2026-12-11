@@ -1,24 +1,14 @@
 using AgrariaOS.Configuration;
-using AgrariaOS.Integration;
-using AgrariaOS.Interactions;
-using AgrariaOS.Movement;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
-using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Buildings;
 using StardewValley.Characters;
-using StardewValley.Locations;
-using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
-using StardewValley.Tools;
-using System.Runtime.CompilerServices;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class OverviewWindow : OsWindow
+partial class OverviewWindow
 {
     private static void DrawNameCell(SpriteBatch batch, OverviewRow row, Rectangle bounds, ModConfig config)
     {
@@ -39,7 +29,7 @@ partial class OverviewWindow : OsWindow
         {
             if (row.Entity is Item item)
             {
-                DrawItemIcon(batch, item, bounds, opacity);
+                ItemGridDrawing.DrawItemIcon(batch, item, bounds, opacity);
                 return true;
             }
             if (row.Entity is FarmAnimal farmAnimal)
@@ -94,30 +84,6 @@ partial class OverviewWindow : OsWindow
         batch.Draw(texture, destination, source, color, 0f, Vector2.Zero, effects, 0.91f);
     }
 
-    private static void DrawItemIcon(SpriteBatch batch, Item item, Rectangle bounds, float opacity)
-    {
-        var data = ItemRegistry.GetDataOrErrorItem(item is MeleeWeapon weapon ? weapon.GetDrawnItemId() : item.QualifiedItemId);
-        Rectangle source = data.GetSourceRect(0, GetIconSpriteIndex(item));
-        float scale = Math.Min((float)bounds.Width / source.Width, (float)bounds.Height / source.Height);
-        if (scale >= 1)
-            scale = MathF.Floor(scale);
-        int width = Math.Max(1, (int)(source.Width * scale));
-        int height = Math.Max(1, (int)(source.Height * scale));
-        Rectangle destination = new(bounds.X + (bounds.Width - width) / 2, bounds.Y + (bounds.Height - height) / 2, width, height);
-        Color tint = item is ColoredObject colored && colored.ColorSameIndexAsParentSheetIndex ? colored.color.Value : Color.White;
-        batch.Draw(data.GetTexture(), destination, source, tint * opacity);
-        if (item is ColoredObject overlay && !overlay.ColorSameIndexAsParentSheetIndex)
-            batch.Draw(data.GetTexture(), destination, data.GetSourceRect(1, item.ParentSheetIndex), overlay.color.Value * opacity);
-        if (item.Quality > 0)
-        {
-            Rectangle star = item.Quality < 4 ? new Rectangle(338 + (item.Quality - 1) * 8, 400, 8, 8) : new Rectangle(346, 392, 8, 8);
-            batch.Draw(Game1.mouseCursors, new Rectangle(bounds.Right - 8, bounds.Bottom - 8, 8, 8), star, Color.White * opacity);
-        }
-    }
-
-    private static int? GetIconSpriteIndex(Item item)
-        => item is StardewValley.Object ? item.ParentSheetIndex : null;
-
     private static bool TryGetAnimalSprite(Character animal, out Texture2D? texture, out Rectangle source)
     {
         texture = null;
@@ -169,5 +135,4 @@ partial class OverviewWindow : OsWindow
         }
         return false;
     }
-
 }

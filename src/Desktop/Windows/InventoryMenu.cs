@@ -1,20 +1,14 @@
-using AgrariaOS.Configuration;
 using AgrariaOS.UI;
 using AgrariaOS.Wallet;
 using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using System.Globalization;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
-using StardewValley.Objects;
-using StardewValley.Tools;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class InventoryWindow : OsWindow
+partial class InventoryWindow
 {
     internal override ContextMenuItem[]? GetContextMenuItems(Point cursor)
     {
@@ -146,5 +140,4 @@ partial class InventoryWindow : OsWindow
             && IsValid && !IsMinimized
             && (chest?.GetItemsForPlayer() ?? farmer.Items).Any(current => ReferenceEquals(current, item));
     }
-
 }

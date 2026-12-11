@@ -2,13 +2,11 @@ using AgrariaOS.Configuration;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
-using StardewModdingAPI;
 using StardewValley;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class NotesWindow : OsWindow
+partial class NotesWindow
 {
     private void DrawTodoItems(SpriteBatch batch, NoteRecord doc, Rectangle bounds, Point cursor, ModConfig config)
     {
@@ -73,13 +71,8 @@ partial class NotesWindow : OsWindow
         if (needsScroll && bounds.Height > 0)
         {
             itemScrollTrack = new Rectangle(bounds.Right - 6, bounds.Y, 4, visible * rowHeight);
-            int maxFirst = Math.Max(1, doc.Items.Count - visible);
-            int thumbHeight = Math.Min(itemScrollTrack.Height, Math.Max(16, itemScrollTrack.Height * visible / Math.Max(1, doc.Items.Count)));
-            int thumbY = itemScrollTrack.Y + (int)Math.Round((itemScrollTrack.Height - thumbHeight) * (double)firstItem / maxFirst);
-            itemScrollThumb = new Rectangle(itemScrollTrack.X, thumbY, itemScrollTrack.Width, thumbHeight);
-            batch.Draw(Game1.staminaRect, itemScrollTrack, UiStyle.Border * (config.Opacity * 0.45f));
-            batch.Draw(Game1.staminaRect, itemScrollThumb, UiStyle.Muted * config.Opacity);
+            itemScrollThumb = ScrollBar.GetThumb(itemScrollTrack, firstItem, visible, doc.Items.Count);
+            ScrollBar.Draw(batch, itemScrollTrack, itemScrollThumb, config.Opacity);
         }
     }
-
 }

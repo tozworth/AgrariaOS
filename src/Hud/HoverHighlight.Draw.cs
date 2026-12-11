@@ -1,10 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
-using StardewValley.Buildings;
-using StardewValley.Locations;
-using StardewValley.Objects;
-using StardewValley.TerrainFeatures;
 
 namespace AgrariaOS.Hud;
 
@@ -25,5 +21,4 @@ internal static partial class HoverHighlight
         batch.Draw(Game1.staminaRect, new Rectangle(rect.X, rect.Y, 1, rect.Height), edge);
         batch.Draw(Game1.staminaRect, new Rectangle(rect.Right - 1, rect.Y, 1, rect.Height), edge);
     }
-
 }

@@ -1,19 +1,8 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
 using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
-using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
-using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
-using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
 
@@ -22,7 +11,7 @@ partial class WindowManager
     internal void Draw(SpriteBatch batch, Action<SpriteBatch>? overlay = null)
     {
         drawnWindows.Clear();
-        if (!isVisible())
+        if (!Pelicom.IsInteractive)
         {
             focusedWindow = null;
             CancelPendingTransfer();
@@ -42,7 +31,7 @@ partial class WindowManager
                 : windows.Max(window => Math.Max(UiText.Measure(window.Title).Y,
                     UiText.Measure(window.TitleSubtext).Y));
             int titleHeight = Math.Max(27, (int)MathF.Ceiling(titleTextHeight * config.FontScale)) + 6;
-            Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+            Point cursor = UiInput.Cursor;
             // Frames back-to-front: ungrouped windows by index, groups by frontmost member.
             var frames = new List<(int Index, object Frame)>();
             foreach (OsWindow window in windows)
@@ -120,10 +109,7 @@ partial class WindowManager
                 if (mergeRow.HasValue && itemDragSource is InventoryWindow mergeHighlight)
                     mergeHighlight.DrawMergeTarget(batch, mergeRow.Value, config);
                 bool valid = chestTarget != null || sellTarget != null || buyTarget != null || mergeTarget != null;
-                if (itemDragSource is InventoryWindow dragInventory)
-                    dragInventory.DrawItemDrag(batch, cursor, draggedItems.OfType<Item>().ToArray(), valid, config);
-                else if (itemDragSource is TradeWindow dragTrade)
-                    dragTrade.DrawItemDrag(batch, cursor, draggedItems, valid, config);
+                ItemGridDrawing.DrawDrag(batch, cursor, draggedItems, itemDragSource is InventoryWindow ? "stack" : "item", valid, config);
             }
             // Pelicom overlays windows; context menus remain above the rail.
             overlay?.Invoke(batch);
@@ -132,7 +118,7 @@ partial class WindowManager
         catch (Exception ex)
         {
             InvalidateLayout();
-            onDrawFailed(ex);
+            onFailure("Window drawing", ex);
         }
     }
 
@@ -147,5 +133,4 @@ partial class WindowManager
             group.ClearDrawnTabs();
         EndDrag();
     }
-
 }

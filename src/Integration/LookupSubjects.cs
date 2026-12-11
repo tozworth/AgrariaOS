@@ -1,14 +1,8 @@
-using System.Collections;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using AgrariaOS.Desktop.Windows;
-using AgrariaOS.UI;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
 using StardewValley.TerrainFeatures;
 
 namespace AgrariaOS.Integration;
@@ -101,5 +95,4 @@ partial class LookupAnythingIntegration
         Vector2 position = new((size - source.Width * scale) / 2, (size - source.Height * scale) / 2);
         batch.Draw(texture, position, source, color, 0, Vector2.Zero, scale, effects, 0);
     }
-
 }

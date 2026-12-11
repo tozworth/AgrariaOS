@@ -85,16 +85,13 @@ internal sealed class NotificationsWindow : OsWindow
         scrollThumb = Rectangle.Empty;
         if (MaxFirstLine > 0 && scrollTrack.Height > 0)
         {
-            int height = Math.Min(scrollTrack.Height, Math.Max(16, scrollTrack.Height * visibleLines / lines.Count));
-            int y = scrollTrack.Y + (int)Math.Round((scrollTrack.Height - height) * (double)firstLine / MaxFirstLine);
-            scrollThumb = new Rectangle(scrollTrack.X, y, scrollTrack.Width, height);
-            batch.Draw(Game1.staminaRect, scrollTrack, UiStyle.Border * (config.Opacity * 0.45f));
-            batch.Draw(Game1.staminaRect, scrollThumb, UiStyle.Muted * config.Opacity);
+            scrollThumb = ScrollBar.GetThumb(scrollTrack, firstLine, visibleLines, lines.Count);
+            ScrollBar.Draw(batch, scrollTrack, scrollThumb, config.Opacity);
         }
 
         if (history.Entries.Count == 0)
             DrawCenteredText(batch, "No notifications this session.", rowsBounds, UiStyle.Muted, config);
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         DrawDismissButtons(batch, cursor, lineHeight, dismissSize, config);
         for (int i = firstLine; i < Math.Min(lines.Count, firstLine + visibleLines); i++)
         {
@@ -160,7 +157,7 @@ internal sealed class NotificationsWindow : OsWindow
         }
         if (!scrollThumb.IsEmpty && scrollTrack.Contains(cursor))
         {
-            scrollDragOffset = scrollThumb.Contains(cursor) ? cursor.Y - scrollThumb.Y : scrollThumb.Height / 2;
+            scrollDragOffset = ScrollBar.GrabOffset(scrollThumb, cursor);
             DragContent(cursor);
         }
     }
@@ -169,8 +166,7 @@ internal sealed class NotificationsWindow : OsWindow
     {
         if (scrollDragOffset.HasValue && scrollTrack.Height > scrollThumb.Height)
         {
-            double fraction = (double)(cursor.Y - scrollDragOffset.Value - scrollTrack.Y) / (scrollTrack.Height - scrollThumb.Height);
-            firstLine = (int)Math.Round(Math.Clamp(fraction, 0, 1) * MaxFirstLine);
+            firstLine = ScrollBar.RowAt(scrollTrack, scrollThumb, cursor.Y - scrollDragOffset.Value, MaxFirstLine);
         }
     }
 

@@ -8,13 +8,12 @@ public sealed partial class ModEntry
 {
     private bool miningPatchInstalled;
 
-    private void InstallMiningPatches()
+    private void InstallMiningPatches(Harmony harmony)
     {
         try
         {
             // Debris pickup is the mining signal: mined stones, monster drops and magnet
             // collection all land here, while chest shuffling and shop purchases don't.
-            var harmony = new Harmony(ModManifest.UniqueID);
             harmony.Patch(
                 original: AccessTools.DeclaredMethod(typeof(Debris), nameof(Debris.collect)),
                 postfix: new HarmonyMethod(typeof(ModEntry), nameof(CollectDebrisPostfix)));

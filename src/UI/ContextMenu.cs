@@ -111,7 +111,7 @@ internal sealed class ContextMenu
         Update();
         if (!IsOpen)
             return false;
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         if (submenu?.Contains(cursor) == true)
             return submenu.ReceiveScroll(delta);
         CloseSubmenu();

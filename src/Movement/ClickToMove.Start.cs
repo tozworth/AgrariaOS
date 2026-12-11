@@ -1,8 +1,5 @@
 using Microsoft.Xna.Framework;
 using StardewValley;
-using StardewValley.Pathfinding;
-using StardewValley.Tools;
-using StardewValley.Characters;
 
 namespace AgrariaOS.Movement;
 
@@ -16,13 +13,11 @@ partial class ClickToMove
         // Never replace an event's or another mod's movement controller.
         if (who.controller != null)
         {
-            LastDebug = $"Start {tile} blocked: controller owned by {who.controller?.GetType().Name}";
             return false;
         }
         Point? exit = WarpDestination.Resolve(here, who, tile);
         if (!here.isTileOnMap(tile) && exit == null)
         {
-            LastDebug = $"Start {tile} off-map, no warp";
             return true;
         }
         farmer = who;
@@ -33,9 +28,7 @@ partial class ClickToMove
         // Exit clicks take priority over toolable ground at the edge of the map.
         target = exit == null ? ToolTarget.Resolve(here, who, tile)
             ?? ApproachTarget.ResolveSolid(here, who, tile, CanWalk) : null;
-        bool planned = Plan();
-        LastDebug = $"Start click={tile} exit={exit} dest={destination} target={target?.GetType().Name ?? "move"} planned={planned} loc={here.Name} playerTile={who.TilePoint}";
-        if (!planned)
+        if (!Plan())
         {
             Cancel();
             Game1.playSound("cancel");
@@ -132,5 +125,4 @@ partial class ClickToMove
         return HasQueuedTool(rock) || EnqueueStep(
             new QueuedStep(tile, rock, null, null, here, Game1.stats.DaysPlayed), startImmediately);
     }
-
 }

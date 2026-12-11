@@ -17,7 +17,7 @@ public sealed partial class ModEntry
         }
         if (newMenu is not ShopMenu shop)
             return;
-        if (!patchInstalled || !config.Enabled || !osHudActive.Value || !Context.IsWorldReady)
+        if (!patchInstalled || !config.Enabled || !Screen.HudActive || !Context.IsWorldReady)
             return;
         try
         {
@@ -29,7 +29,7 @@ public sealed partial class ModEntry
         try
         {
             suppressShopIntercept = true;
-            windowManager.Value.OpenTrade(shop);
+            Screen.Desktop.OpenTrade(shop);
             Game1.activeClickableMenu = null;
         }
         catch (Exception ex)

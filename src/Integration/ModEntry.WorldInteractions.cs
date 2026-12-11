@@ -4,7 +4,6 @@ using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
-using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.Locations;
 using StardewValley.Objects;
@@ -14,19 +13,14 @@ namespace AgrariaOS;
 public sealed partial class ModEntry
 {
     private readonly WorldContextMenuRouter worldContextMenus = new();
-    private readonly PerScreen<bool> rightClickAction = new(() => false);
-    private readonly PerScreen<bool> interactArrival = new(() => false);
-    private readonly PerScreen<Phone?> telephoneTarget = new(() => null);
-    private readonly PerScreen<bool> worldInteractionsFailed = new(() => false);
     private bool worldInteractionPatchesInstalled;
 
-    private void InstallWorldInteractionPatches()
+    private void InstallWorldInteractionPatches(Harmony harmony)
     {
         if (!patchInstalled)
             return;
         try
         {
-            var harmony = new Harmony(ModManifest.UniqueID);
             harmony.Patch(AccessTools.DeclaredMethod(typeof(Game1), nameof(Game1.pressActionButton)),
                 prefix: new HarmonyMethod(typeof(ModEntry), nameof(WorldActionPrefix)),
                 finalizer: new HarmonyMethod(typeof(ModEntry), nameof(WorldActionFinalizer)));
@@ -54,8 +48,8 @@ public sealed partial class ModEntry
     }
 
     private bool CanRouteWorldInteraction => worldInteractionPatchesInstalled && UsePelicom
-        && !worldInteractionsFailed.Value && (rightClickAction.Value || interactArrival.Value) && Context.IsPlayerFree
-        && pelicom.Value.IsInteractive;
+        && !Screen.WorldInteractionsFailed && (Screen.RightClickAction || Screen.InteractArrival) && Context.IsPlayerFree
+        && Screen.Pelicom.IsInteractive;
 
     // Scope only the game's mouse action dispatch. Let vanilla resolve targets, reach,
     // facing, horses, furniture hitboxes and HUD priority before intercepting a question.
@@ -63,12 +57,12 @@ public sealed partial class ModEntry
         GamePadState currentPadState, ref bool __result, out bool __state)
     {
         ModEntry mod = Instance;
-        __state = mod.rightClickAction.Value;
+        __state = mod.Screen.RightClickAction;
         bool mouseAction = currentMouseState.RightButton == ButtonState.Pressed
             && !Game1.isOneOfTheseKeysDown(currentKBState, Game1.options.actionButton)
             && !currentPadState.IsButtonDown(Buttons.A);
-        mod.rightClickAction.Value = mouseAction && Game1.oldMouseState.RightButton == ButtonState.Released;
-        if (mod.UsePelicom && mod.windowManager.Value.IsContextMenuOpen)
+        mod.Screen.RightClickAction = mouseAction && Game1.oldMouseState.RightButton == ButtonState.Released;
+        if (mod.UsePelicom && mod.Screen.Desktop.IsContextMenuOpen)
         {
             if (mouseAction)
             {
@@ -77,12 +71,12 @@ public sealed partial class ModEntry
                 return false;
             }
             // Keyboard/controller actions keep the ordinary interaction, even with a popup open.
-            mod.windowManager.Value.CloseContextMenu();
+            mod.Screen.Desktop.CloseContextMenu();
         }
         return true;
     }
 
-    private static void WorldActionFinalizer(bool __state) => Instance.rightClickAction.Value = __state;
+    private static void WorldActionFinalizer(bool __state) => Instance.Screen.RightClickAction = __state;
 
     private bool CanRouteChest(Chest chest, Farmer who) => CanRouteWorldInteraction
         && who == Game1.player && chest.playerChest.Value && !chest.giftbox.Value
@@ -98,7 +92,7 @@ public sealed partial class ModEntry
         try
         {
             // The desktop reads live contents; transfers acquire their own short-lived lock.
-            mod.windowManager.Value.OpenChestInventory(__instance);
+            mod.Screen.Desktop.OpenChestInventory(__instance);
             mod.Helper.Input.Suppress(SButton.MouseRight);
             __result = true;
             return false;
@@ -124,10 +118,10 @@ public sealed partial class ModEntry
         ref bool __result, out Phone? __state)
     {
         ModEntry mod = Instance;
-        __state = mod.telephoneTarget.Value;
+        __state = mod.Screen.TelephoneTarget;
         if (!mod.CanRouteWorldInteraction || justCheckingForActivity || who != Game1.player)
             return true;
-        mod.telephoneTarget.Value = __instance;
+        mod.Screen.TelephoneTarget = __instance;
         if (Phone.whichPhoneCall == null || Game1.IsGreenRainingHere())
             return true;
         // The normal incoming-call branch skips the directory; ask the game's directory
@@ -137,7 +131,7 @@ public sealed partial class ModEntry
         return false;
     }
 
-    private static void TelephoneActionFinalizer(Phone? __state) => Instance.telephoneTarget.Value = __state;
+    private static void TelephoneActionFinalizer(Phone? __state) => Instance.Screen.TelephoneTarget = __state;
 
     private static bool CallbackQuestionPrefix(GameLocation __instance, Response[] answerChoices,
         GameLocation.afterQuestionBehavior afterDialogueBehavior)
@@ -173,7 +167,7 @@ public sealed partial class ModEntry
     private static bool TelephoneDirectoryPrefix(GameLocation __instance,
         List<KeyValuePair<string, string>> responses, Action<string> on_response)
     {
-        if (Instance.telephoneTarget.Value is not { } phone)
+        if (Instance.Screen.TelephoneTarget is not { } phone)
             return true;
         Response[] choices = responses.Select(pair => new Response(pair.Key, pair.Value)).ToArray();
         return !Instance.TryShowWorldMenu(new WorldMenuRequest(__instance, phone, choices,
@@ -192,7 +186,7 @@ public sealed partial class ModEntry
             Farmer farmer = Game1.player;
             Point origin = farmer.TilePoint;
             uint day = Game1.stats.DaysPlayed;
-            bool IsValid() => UsePelicom && Context.IsPlayerFree && !worldInteractionsFailed.Value
+            bool IsValid() => UsePelicom && Context.IsPlayerFree && !Screen.WorldInteractionsFailed
                 && Game1.player == farmer && Game1.currentLocation == request.Location
                 && Game1.stats.DaysPlayed == day && farmer.TilePoint == origin && menu.IsValid();
             ContextMenuItem[] guardedItems = menu.Items.Select(item => item with
@@ -211,14 +205,14 @@ public sealed partial class ModEntry
                     }
                 }
             }).ToArray();
-            Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+            Point cursor = UiInput.Cursor;
             // Use the native resolved entity or action tile, never a BusStop location
             // masquerading as an item or a subject selected at the popup's current cursor.
             object? subject = request.LookupTile is { } tile
                 ? lookupAnything.GetTileSubject(request.Location, tile)
                 : lookupAnything.GetEntitySubject(request.Target, request.Location);
             ContextMenuInfo? info = subject == null ? null : new ContextMenuInfo(() => subject, IsValid);
-            if (!windowManager.Value.ShowContextMenu(cursor, guardedItems, "Choose Option", IsValid, info))
+            if (!Screen.Desktop.ShowContextMenu(cursor, guardedItems, "Choose Option", IsValid, info))
                 return false;
             // Suppress held repeats after vanilla has resolved this initial right-click.
             Helper.Input.Suppress(SButton.MouseRight);
@@ -233,8 +227,8 @@ public sealed partial class ModEntry
 
     private void OnWorldInteractionFailed(Exception ex)
     {
-        worldInteractionsFailed.Value = true;
-        windowManager.Value.CloseContextMenu();
+        Screen.WorldInteractionsFailed = true;
+        Screen.Desktop.CloseContextMenu();
         Monitor.Log($"World right-click menu failed; restored vanilla interactions for this screen.\n{ex}", LogLevel.Error);
     }
 
@@ -244,7 +238,7 @@ public sealed partial class ModEntry
         {
             // Shift keeps the vanilla fallthrough so far tiles stay inspectable via Lookup.
             // Furniture placement stays vanilla: arrival only performs right-click checks.
-            if (worldInteractionsFailed.Value || Game1.player.ActiveObject is Furniture)
+            if (Screen.WorldInteractionsFailed || Game1.player.ActiveObject is Furniture)
                 return false;
             var request = Movement.InteractProbe.TryResolve(Game1.currentLocation, Game1.player, tile);
             if (request == null)
@@ -252,9 +246,9 @@ public sealed partial class ModEntry
             // Ctrl+right queues explicitly; plain right-clicks auto-queue while a route
             // runs so "right-click 2 NPCs" plays both dialogues in Local in order.
             bool explicitQueue = Helper.Input.IsDown(SButton.LeftControl) || Helper.Input.IsDown(SButton.RightControl);
-            if (explicitQueue || clickToMove.Value.IsBusy)
-                return clickToMove.Value.EnqueueInteract(request, tile);
-            return clickToMove.Value.StartInteract(request, tile);
+            if (explicitQueue || Screen.Movement.IsBusy)
+                return Screen.Movement.EnqueueInteract(request, tile);
+            return Screen.Movement.StartInteract(request, tile);
         }
         catch (Exception ex)
         {
@@ -265,12 +259,12 @@ public sealed partial class ModEntry
 
     private void TryPerformInteractArrival(Point tile, Action<Farmer> perform)
     {
-        if (!UsePelicom || worldInteractionsFailed.Value || !Context.IsPlayerFree)
+        if (!UsePelicom || Screen.WorldInteractionsFailed || !Context.IsPlayerFree)
             return;
         Farmer farmer = Game1.player;
         if (!Utility.tileWithinRadiusOfPlayer(tile.X, tile.Y, 1, farmer))
             return;
-        interactArrival.Value = true;
+        Screen.InteractArrival = true;
         try
         {
             perform(farmer);
@@ -281,7 +275,7 @@ public sealed partial class ModEntry
         }
         finally
         {
-            interactArrival.Value = false;
+            Screen.InteractArrival = false;
         }
     }
 }

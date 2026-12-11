@@ -1,18 +1,14 @@
 using AgrariaOS.Configuration;
 using AgrariaOS.Hud;
-using AgrariaOS.Integration;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Characters;
-using StardewValley.GameData.Characters;
 using StardewValley.Menus;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class SocialWindow : OsWindow
+partial class SocialWindow
 {
     private static int? GetHeartsSort(SocialPage.SocialEntry entry)
         => entry.IsPlayer ? null : (int?)entry.HeartLevel;
@@ -204,5 +200,4 @@ partial class SocialWindow : OsWindow
         }
         return false;
     }
-
 }

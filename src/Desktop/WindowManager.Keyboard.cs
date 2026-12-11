@@ -1,19 +1,9 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
 using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
-using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
-using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
 
@@ -22,7 +12,7 @@ partial class WindowManager
     internal bool ReceiveKeyboardButton(SButton button, IInputHelper input)
     {
         if (CanReceiveInput && !contextMenu.IsOpen && Game1.game1.HasKeyboardFocus()
-            && button == SButton.A && (IsHeld(input, SButton.LeftControl) || IsHeld(input, SButton.RightControl))
+            && button == SButton.A && (UiInput.IsHeld(input, SButton.LeftControl) || UiInput.IsHeld(input, SButton.RightControl))
             && focusedWindow is { IsValid: true, IsMinimized: false } selectWindow
             && drawnWindows.Contains(selectWindow) && IsFrontmost(selectWindow))
         {
@@ -41,7 +31,7 @@ partial class WindowManager
         }
         if (CanReceiveInput && !contextMenu.IsOpen && Game1.game1.HasKeyboardFocus()
             && (button == SButton.X || button == SButton.V)
-            && (IsHeld(input, SButton.LeftControl) || IsHeld(input, SButton.RightControl))
+            && (UiInput.IsHeld(input, SButton.LeftControl) || UiInput.IsHeld(input, SButton.RightControl))
             && focusedWindow is { IsValid: true, IsMinimized: false } clipWindow
             && drawnWindows.Contains(clipWindow) && IsFrontmost(clipWindow))
         {
@@ -76,8 +66,8 @@ partial class WindowManager
             ClearKeyboardFocus();
         else if (keyboardWindow!.KeyboardSubscriber is TextEntry entry)
         {
-            bool control = IsHeld(input, SButton.LeftControl) || IsHeld(input, SButton.RightControl);
-            bool shift = IsHeld(input, SButton.LeftShift) || IsHeld(input, SButton.RightShift);
+            bool control = UiInput.IsHeld(input, SButton.LeftControl) || UiInput.IsHeld(input, SButton.RightControl);
+            bool shift = UiInput.IsHeld(input, SButton.LeftShift) || UiInput.IsHeld(input, SButton.RightShift);
             if (!control || !entry.ReceiveShortcut(key))
                 entry.Navigate(key, extendSelection: shift);
         }
@@ -123,7 +113,7 @@ partial class WindowManager
         if (keyboardWindow == null)
             return false;
         IKeyboardSubscriber? subscriber = keyboardWindow.KeyboardSubscriber;
-        if (subscriber == null || !keyboardWindow.WantsKeyboardFocus || !isVisible() || Game1.IsChatting || keyboardWindow.IsMinimized || keyboardWindow.Bounds.IsEmpty
+        if (subscriber == null || !keyboardWindow.WantsKeyboardFocus || !Pelicom.IsInteractive || Game1.IsChatting || keyboardWindow.IsMinimized || keyboardWindow.Bounds.IsEmpty
             || keyboardDispatcher != Game1.keyboardDispatcher
             || !IsFrontmost(keyboardWindow)
             || (Game1.keyboardDispatcher.Subscriber != null && Game1.keyboardDispatcher.Subscriber != subscriber))
@@ -137,7 +127,7 @@ partial class WindowManager
         return true;
     }
 
-    private bool CanReceiveInput => isVisible() && !Game1.IsChatting
+    private bool CanReceiveInput => Pelicom.IsInteractive && !Game1.IsChatting
         && drawnViewport == new Point(Game1.uiViewport.Width, Game1.uiViewport.Height);
 
     internal bool ShowContextMenu(Point cursor, ContextMenuItem[] items, string? title = null, Func<bool>? isValid = null,
@@ -151,5 +141,4 @@ partial class WindowManager
     }
 
     internal void CloseContextMenu() => contextMenu.Close();
-
 }

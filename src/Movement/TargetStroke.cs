@@ -3,8 +3,10 @@ using StardewValley;
 
 namespace AgrariaOS.Movement;
 
+internal enum TargetStrokeKind { Collect, Mine, HarvestAnimal }
+
 /// <summary>A per-screen target stroke; each crossed tile is sampled once per hold.</summary>
-internal sealed class MachineCollectDrag
+internal sealed class TargetStroke
 {
     private readonly HashSet<Point> visited = new();
     private Vector2 previous;
@@ -13,15 +15,20 @@ internal sealed class MachineCollectDrag
     private uint day;
 
     internal bool IsActive => location != null;
-    internal Tool? Tool { get; set; }
+    internal TargetStrokeKind Kind { get; private set; }
+    internal Tool? Tool { get; private set; }
 
-    internal void Begin(GameLocation here, Farmer who, uint today, Vector2 pixel)
+    internal void Begin(GameLocation here, Farmer who, uint today, Vector2 pixel, TargetStrokeKind kind, Tool? tool = null)
     {
         Reset();
         location = here;
         farmer = who;
         day = today;
+        Kind = kind;
+        Tool = tool;
         previous = pixel / 64f;
+        // The initiating click already handled this tile.
+        visited.Add(new Point((int)MathF.Floor(previous.X), (int)MathF.Floor(previous.Y)));
     }
 
     internal bool Matches(GameLocation here, Farmer who, uint today)

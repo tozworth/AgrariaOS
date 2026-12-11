@@ -3,13 +3,12 @@ using AgrariaOS.Mining;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
 using System.Globalization;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class MiningLedgerWindow : OsWindow
+partial class MiningLedgerWindow
 {
     private static void DrawGraph(SpriteBatch batch, Rectangle bounds, MiningLedger.FarmerDay day,
         MiningRow[] rows, Point cursor, ModConfig config)
@@ -229,5 +228,4 @@ partial class MiningLedgerWindow : OsWindow
         batch.Draw(Game1.staminaRect, start, null, color, angle, Vector2.Zero,
             new Vector2(length, 1), SpriteEffects.None, 0.91f);
     }
-
 }

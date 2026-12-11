@@ -1,14 +1,11 @@
 using AgrariaOS.Configuration;
-using AgrariaOS.Hud;
 using AgrariaOS.Integration;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Locations;
 using StardewValley.Menus;
-using System.Globalization;
 
 namespace AgrariaOS.Desktop.Windows;
 
@@ -118,7 +115,7 @@ internal sealed partial class BundlesWindow : OsWindow
         gridBounds = new Rectangle(Math.Min(contentBounds.Right, dividerX + 4), contentBounds.Y,
             Math.Max(0, contentBounds.Right - dividerX - 4), contentBounds.Height);
 
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         tree.Draw(batch, treeBounds, rowHeight, config, cursor, Context.IsWorldReady ? "No bundles." : "No save loaded.");
         if (gridBounds.Width > 0 && gridBounds.Height > 0)
         {
@@ -151,7 +148,7 @@ internal sealed partial class BundlesWindow : OsWindow
     internal override void ReceiveScroll(int delta)
     {
         Point cursor;
-        try { cursor = new Point(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true)); }
+        try { cursor = UiInput.Cursor; }
         catch { cursor = Point.Zero; }
         if (treeBounds.Contains(cursor))
             tree.ReceiveScroll(delta);
@@ -159,11 +156,7 @@ internal sealed partial class BundlesWindow : OsWindow
             grid.ReceiveScroll(delta);
     }
 
-    internal override void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged)
-        => grid.ConfigureColumnVisibility(hiddenColumns, onChanged);
-
-    internal override void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged)
-        => grid.ConfigureColumnWidths(widths, onChanged);
+    internal override IGridColumns Columns => grid;
 
     internal override ContextMenuItem[]? GetContextMenuItems(Point cursor)
     {
@@ -229,17 +222,4 @@ internal sealed partial class BundlesWindow : OsWindow
         }
         catch { return false; }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

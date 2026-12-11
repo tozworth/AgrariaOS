@@ -1,18 +1,11 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Hud;
-using AgrariaOS.Integration;
 using AgrariaOS.UI;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Locations;
-using StardewValley.Menus;
-using System.Globalization;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class BundlesWindow : OsWindow
+partial class BundlesWindow
 {
     private sealed class Snapshot
     {
@@ -177,5 +170,4 @@ partial class BundlesWindow : OsWindow
         }
         return bundle;
     }
-
 }

@@ -5,16 +5,8 @@ using AgrariaOS.Movement;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Buildings;
-using StardewValley.Characters;
-using StardewValley.Locations;
-using StardewValley.Objects;
-using StardewValley.TerrainFeatures;
-using StardewValley.Tools;
-using System.Runtime.CompilerServices;
 
 namespace AgrariaOS.Desktop.Windows;
 
@@ -31,7 +23,7 @@ internal sealed partial class OverviewWindow : OsWindow
     private const double DoubleClickMs = 400;
 
     private readonly LookupAnythingIntegration lookup;
-    private readonly Func<ClickToMove> getMovement;
+    private readonly ClickToMove movement;
     private readonly Action releaseFocus;
     private readonly ModConfig config;
     private readonly Action saveConfig;
@@ -57,12 +49,12 @@ internal sealed partial class OverviewWindow : OsWindow
     private GameLocation? staticLocation;
     private List<StaticTile> staticTiles = new();
 
-    internal OverviewWindow(ModConfig config, Action saveConfig, LookupAnythingIntegration lookup, Func<ClickToMove> getMovement, Action releaseFocus)
+    internal OverviewWindow(ModConfig config, Action saveConfig, LookupAnythingIntegration lookup, ClickToMove movement, Action releaseFocus)
     {
         this.config = config;
         this.saveConfig = saveConfig;
         this.lookup = lookup;
-        this.getMovement = getMovement;
+        this.movement = movement;
         this.releaseFocus = releaseFocus;
     }
 
@@ -101,7 +93,7 @@ internal sealed partial class OverviewWindow : OsWindow
             rows = rows.Where(row => !hidden.Contains(row.Category)).ToArray();
         grid.SetRows(rows);
         RefreshSelection();
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         Rectangle body = tabs.Draw(batch, contentBounds, config, cursor);
         grid.Draw(batch, body, grid.GetRowHeight(Game1.smallFont, config.FontScale, IconSize + Padding),
             config, cursor, Context.IsWorldReady ? "No objects." : "No location.",
@@ -295,45 +287,8 @@ internal sealed partial class OverviewWindow : OsWindow
         return new ContextMenuInfo(() => IsValid() ? subject : null, IsValid);
     }
 
-    internal override void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged)
-        => grid.ConfigureColumnVisibility(hiddenColumns, onChanged);
-
-    internal override void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged)
-        => grid.ConfigureColumnWidths(widths, onChanged);
+    internal override IGridColumns Columns => grid;
     internal override void DragContent(Point cursor) => grid.Drag(cursor);
     internal override void EndContentDrag() => grid.EndDrag();
     internal override void ReceiveScroll(int delta) => grid.ReceiveScroll(delta);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

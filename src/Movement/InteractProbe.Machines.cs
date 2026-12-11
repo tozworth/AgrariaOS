@@ -1,12 +1,6 @@
 using Microsoft.Xna.Framework;
 using StardewValley;
-using StardewValley.Buildings;
-using StardewValley.Characters;
-using StardewValley.GameData.Crops;
-using StardewValley.Locations;
 using StardewValley.Objects;
-using StardewValley.TerrainFeatures;
-using StardewValley.Tools;
 
 namespace AgrariaOS.Movement;
 
@@ -39,5 +33,4 @@ internal static partial class InteractProbe
         }
         return ForStatic(location, farmer, clicked, Valid, Perform);
     }
-
 }

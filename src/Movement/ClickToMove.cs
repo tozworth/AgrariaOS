@@ -1,8 +1,6 @@
 using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.Pathfinding;
-using StardewValley.Tools;
-using StardewValley.Characters;
 
 namespace AgrariaOS.Movement;
 
@@ -44,7 +42,6 @@ internal sealed partial class ClickToMove
     private Vector2 previousPosition;
     private double stalledMilliseconds;
     private int replans;
-    internal string LastDebug { get; private set; } = "";
     private Farmer? toolFarmer;
     private Tool? startedTool;
     private int releaseTicks;
@@ -74,7 +71,6 @@ internal sealed partial class ClickToMove
 
     private static bool SameTool(ToolTarget a, ToolTarget b) => a.Tiles == b.Tiles && a.IsValid() && b.IsValid();
 
-
     internal bool HasQueuedInteraction(Point tile) => arrivedInteractTile == tile
         || interactTile?.Invoke() == tile || pending.Any(step => step.Request?.Tile() == tile);
 
@@ -85,32 +81,4 @@ internal sealed partial class ClickToMove
 
     private static bool SameRequest(InteractRequest? a, InteractRequest b)
         => a != null && a.Kind == b.Kind && ReferenceEquals(a.Identity, b.Identity);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

@@ -120,7 +120,7 @@ internal sealed class NumberEntryMenu : IClickableMenu
 
     public override void draw(SpriteBatch batch)
     {
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         batch.Draw(Game1.staminaRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.45f);
         batch.Draw(Game1.staminaRect, bounds, UiStyle.Background * config.Opacity);
         UiStyle.DrawBorder(batch, bounds, config.Opacity);

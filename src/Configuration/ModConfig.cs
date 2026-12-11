@@ -5,23 +5,6 @@ namespace AgrariaOS.Configuration;
 public enum PelicomEdge { Left, Right, Top, Bottom }
 public enum RightClickDragMode { PerTile, BoxSelect }
 
-public sealed class TodoRecord
-{
-    public string Id { get; set; } = "";
-    public string Text { get; set; } = "";
-    public bool Done { get; set; }
-}
-
-public sealed class NoteRecord
-{
-    public string Id { get; set; } = "";
-    // "note" is flat text; "todo" is a checklist.
-    public string Kind { get; set; } = "note";
-    public string Title { get; set; } = "";
-    public string Body { get; set; } = "";
-    public List<TodoRecord> Items { get; set; } = new();
-}
-
 public sealed class ModConfig
 {
     public bool Enabled { get; set; } = true;
@@ -75,34 +58,40 @@ public sealed class ModConfig
         Y = Math.Max(0, Y);
         TextScale = float.IsFinite(TextScale) ? Math.Clamp(TextScale, 0.5f, 2f) : 1f;
         Opacity = float.IsFinite(Opacity) ? Math.Clamp(Opacity, 0.1f, 1f) : 0.95f;
-        WindowLayouts ??= new();
+        NormalizeRail();
+        NormalizeWindows();
+        NormalizeNotes();
+        NormalizeIdSets(OverviewHiddenCategories ??= new());
+    }
+
+    private void NormalizeRail()
+    {
         PelicomPositions ??= new();
         foreach (long farmerId in PelicomPositions.Keys.ToArray())
             if (!Enum.IsDefined(typeof(PelicomEdge), PelicomPositions[farmerId]))
                 PelicomPositions.Remove(farmerId);
-        PelicomOrder ??= new();
-        PelicomEndEntries ??= new();
-        foreach (long farmerId in PelicomEndEntries.Keys.ToArray())
+
+        NormalizeOrder(PelicomOrder ??= new(), keepEmpty: false);
+        NormalizeOrder(PelicomEndEntries ??= new(), keepEmpty: true);
+    }
+
+    private static IEnumerable<string> UniqueIds(IEnumerable<string> ids)
+        => ids.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal);
+
+    private static void NormalizeOrder(Dictionary<long, List<string>> orders, bool keepEmpty)
+    {
+        foreach (var (farmerId, ids) in orders.ToArray())
         {
-            if (PelicomEndEntries[farmerId] is not { } entries)
-                PelicomEndEntries.Remove(farmerId);
+            if (ids == null || (!keepEmpty && !ids.Any(id => !string.IsNullOrWhiteSpace(id))))
+                orders.Remove(farmerId);
             else
-                PelicomEndEntries[farmerId] = entries.Where(id => !string.IsNullOrWhiteSpace(id))
-                    .Distinct(StringComparer.Ordinal).ToList();
+                orders[farmerId] = UniqueIds(ids).ToList();
         }
-        foreach (long farmerId in PelicomOrder.Keys.ToArray())
-        {
-            List<string>? order = PelicomOrder[farmerId];
-            if (order == null)
-            {
-                PelicomOrder.Remove(farmerId);
-                continue;
-            }
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            PelicomOrder[farmerId] = order.Where(id => !string.IsNullOrWhiteSpace(id) && seen.Add(id)).ToList();
-            if (PelicomOrder[farmerId].Count == 0)
-                PelicomOrder.Remove(farmerId);
-        }
+    }
+
+    private void NormalizeWindows()
+    {
+        WindowLayouts ??= new();
         foreach (long farmerId in WindowLayouts.Keys.ToArray())
         {
             Dictionary<string, WindowPlacement>? layouts = WindowLayouts[farmerId];
@@ -117,19 +106,7 @@ public sealed class ModConfig
                     layouts.Remove(id);
             }
         }
-        WindowHiddenColumns ??= new();
-        foreach (long farmerId in WindowHiddenColumns.Keys.ToArray())
-        {
-            Dictionary<string, string[]>? columns = WindowHiddenColumns[farmerId];
-            if (columns == null)
-            {
-                WindowHiddenColumns.Remove(farmerId);
-                continue;
-            }
-            foreach (string id in columns.Keys.ToArray())
-                columns[id] = (columns[id] ?? Array.Empty<string>())
-                    .Where(column => !string.IsNullOrWhiteSpace(column)).Distinct(StringComparer.Ordinal).ToArray();
-        }
+        NormalizeIdSets(WindowHiddenColumns ??= new());
         WindowColumnWidths ??= new();
         foreach (long farmerId in WindowColumnWidths.Keys.ToArray())
         {
@@ -190,6 +167,10 @@ public sealed class ModConfig
             else
                 WindowTabGroups[farmerId] = cleaned;
         }
+    }
+
+    private void NormalizeNotes()
+    {
         Notes ??= new();
         foreach (long farmerId in Notes.Keys.ToArray())
         {
@@ -237,18 +218,19 @@ public sealed class ModConfig
             if (docs.Count == 0)
                 Notes.Remove(farmerId);
         }
-        OverviewHiddenCategories ??= new();
-        foreach (long farmerId in OverviewHiddenCategories.Keys.ToArray())
+    }
+
+    private static void NormalizeIdSets(Dictionary<long, Dictionary<string, string[]>> settings)
+    {
+        foreach (var (farmerId, windows) in settings.ToArray())
         {
-            Dictionary<string, string[]>? tabs = OverviewHiddenCategories[farmerId];
-            if (tabs == null)
+            if (windows == null)
             {
-                OverviewHiddenCategories.Remove(farmerId);
+                settings.Remove(farmerId);
                 continue;
             }
-            foreach (string id in tabs.Keys.ToArray())
-                tabs[id] = (tabs[id] ?? Array.Empty<string>())
-                    .Where(category => !string.IsNullOrWhiteSpace(category)).Distinct(StringComparer.Ordinal).ToArray();
+            foreach (string id in windows.Keys.ToArray())
+                windows[id] = UniqueIds(windows[id] ?? Array.Empty<string>()).ToArray();
         }
     }
 

@@ -9,13 +9,12 @@ namespace AgrariaOS;
 
 public sealed partial class ModEntry
 {
-    private void InstallFurnitureInputPatches()
+    private void InstallFurnitureInputPatches(Harmony harmony)
     {
         if (!patchInstalled)
             return;
         try
         {
-            var harmony = new Harmony(ModManifest.UniqueID);
             harmony.Patch(AccessTools.DeclaredMethod(typeof(Game1), nameof(Game1.pressUseToolButton)),
                 prefix: new HarmonyMethod(typeof(ModEntry), nameof(FurniturePlacementRepeatPrefix)));
             harmony.Patch(AccessTools.DeclaredMethod(typeof(GameLocation), nameof(GameLocation.LowPriorityLeftClick)),

@@ -11,6 +11,8 @@ internal static class UiStyle
     internal static readonly Color Border = new(78, 78, 78);
     internal static readonly Color Primary = new(226, 233, 239);
     internal static readonly Color Muted = new(150, 150, 150);
+    internal static readonly Color Positive = new(137, 221, 151);
+    internal static readonly Color Negative = new(235, 130, 130);
     internal static readonly Color DockHighlight = Color.Lerp(Border, Primary, 0.2f);
     private static readonly Color FullHearts = new(155, 199, 163);
     internal const int MailIcon = 144;

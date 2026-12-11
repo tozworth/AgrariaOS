@@ -1,13 +1,16 @@
-using AgrariaOS.Configuration;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using StardewValley;
 
 namespace AgrariaOS.UI;
 
+internal interface IGridColumns
+{
+    void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged);
+    void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged);
+}
+
 // Shared table behavior. Windows own row identity, selection, and domain actions;
 // this view only orders a snapshot and never rearranges its source collection.
-internal sealed partial class GridView<TRow> where TRow : class
+internal sealed partial class GridView<TRow> : IGridColumns where TRow : class
 {
     internal const int Padding = 4;
     private const int ScrollbarWidth = 10;
@@ -33,8 +36,6 @@ internal sealed partial class GridView<TRow> where TRow : class
     private int resizeLeftWidth;
     private int resizeRightWidth;
     private int? scrollDragOffset;
-    private SpriteFont? measuredFont;
-    private int glyphHeight;
 
     internal IReadOnlyList<TRow> Rows => rows;
     internal Rectangle RowsBounds { get; private set; }
@@ -57,7 +58,7 @@ internal sealed partial class GridView<TRow> where TRow : class
         visibleColumns = Enumerable.Range(0, columns.Length).ToList();
     }
 
-    internal void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged)
+    public void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged)
     {
         EndDrag();
         for (int i = 0; i < columns.Length; i++)
@@ -69,7 +70,7 @@ internal sealed partial class GridView<TRow> where TRow : class
 
     // Missing/new columns are visible by default. Ignore obsolete saved IDs, and
     // recover a usable header if a hand-edited config hides every known column.
-    internal void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged)
+    public void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged)
     {
         var hidden = hiddenColumns.ToHashSet(StringComparer.Ordinal);
         visibleColumns.Clear();
@@ -129,23 +130,4 @@ internal sealed partial class GridView<TRow> where TRow : class
         ClearLayout();
         EndDrag();
     }
-
-
-
-
-
-
-
-    // All columns remain available here, including ones whose hit boxes are hidden.
-
-
-
-
-
-
-
-
-
-
-
 }

@@ -1,24 +1,20 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
 using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
 using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
-using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
 using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
 
 partial class WindowManager
 {
+    private void OnTransferFailed(Exception error)
+    {
+        onFailure("Inventory transfer", error);
+        InvalidateLayout();
+    }
+
     private void TransferItems(InventoryWindow source, InventoryWindow target, Item[] requested)
     {
         Chest chest = (source.Chest ?? target.Chest)!;
@@ -93,7 +89,7 @@ partial class WindowManager
                 catch (Exception ex)
                 {
                     SetStatus("Transfer failed.");
-                    onTransferFailed(ex);
+                    OnTransferFailed(ex);
                 }
                 finally
                 {
@@ -112,13 +108,9 @@ partial class WindowManager
         {
             CompletePending();
             SetStatus("Transfer failed.");
-            onTransferFailed(ex);
+            OnTransferFailed(ex);
         }
     }
-
-
-
-
 
     private void CancelPendingTransfer()
     {
@@ -129,5 +121,4 @@ partial class WindowManager
         // any late acquisition still validates its version and releases without moving items.
         pendingTransfer = null;
     }
-
 }

@@ -1,19 +1,9 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
 using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
 using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
 using AgrariaOS.UI;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
-using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
 
@@ -143,5 +133,4 @@ partial class WindowManager
             return null;
         }, IsCurrent, confirmLabel: "Buy");
     }
-
 }

@@ -1,18 +1,12 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Integration;
-using AgrariaOS.Interactions;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
-using StardewValley.Objects;
-using StardewValley.Tools;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class TradeWindow : OsWindow
+partial class TradeWindow
 {
     internal override ContextMenuItem[]? GetContextMenuItems(Point cursor)
     {
@@ -23,7 +17,7 @@ partial class TradeWindow : OsWindow
         Func<bool> IsCurrent = GetContextItemGuard(item);
         if (!IsCurrent())
             return null;
-        ISalable[] targets = ContextTargets(item);
+        ISalable[] targets = selection.ContextTargets(item, shop.forSale);
         return new[]
         {
             new ContextMenuItem("Buy", () =>
@@ -62,5 +56,4 @@ partial class TradeWindow : OsWindow
             && IsValid && !IsMinimized && ReferenceEquals(shop, captured)
             && captured != null && captured.forSale.Any(current => ReferenceEquals(current, item));
     }
-
 }

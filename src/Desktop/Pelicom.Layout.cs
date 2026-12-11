@@ -1,17 +1,14 @@
+using AgrariaOS.Desktop.Windows;
 using AgrariaOS.Configuration;
-using AgrariaOS.Hud;
-using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
-using StardewValley.Menus;
 
 namespace AgrariaOS.Desktop;
 
-partial class Pelicom : IClickableMenu
+partial class Pelicom
 {
     internal Rectangle NotificationBounds => IsVisible
-        ? Rectangle.Intersect(drawnSlots[NotificationsEntryIndex], GetWorkArea(config)) : Rectangle.Empty;
+        ? Rectangle.Intersect(drawnSlots[entryIndexById["notifications"]], GetWorkArea(config)) : Rectangle.Empty;
 
     internal void SetPosition(PelicomEdge edge)
     {
@@ -66,16 +63,12 @@ partial class Pelicom : IClickableMenu
             _ => new Rectangle(0, Game1.uiViewport.Height - 2, Game1.uiViewport.Width, 2)
         };
 
-    private List<int> GetDisplayOrder() => GetDisplayOrder(out _);
-
     private List<int> GetDisplayOrder(out int endCount)
     {
-        bool showBundles;
-        try { showBundles = isBundlesAvailable(); }
-        catch { showBundles = false; }
+        bool showBundles = BundlesWindow.IsAvailable();
         List<int> full = GetFullOrder();
         HashSet<string> endEntries = GetEndEntries(full);
-        List<int> visible = full.Where(index => index != BundlesEntryIndex || showBundles).ToList();
+        List<int> visible = full.Where(index => index != entryIndexById["bundles"] || showBundles).ToList();
         endCount = visible.Count(index => endEntries.Contains(Entries[index].Id));
         return visible.Where(index => !endEntries.Contains(Entries[index].Id))
             .Concat(visible.Where(index => endEntries.Contains(Entries[index].Id))).ToList();
@@ -91,33 +84,25 @@ partial class Pelicom : IClickableMenu
 
     private List<int> GetFullOrder()
     {
-        List<string> stored;
-        try
-        {
-            long farmerId = Game1.player.UniqueMultiplayerID;
-            if (config.PelicomOrder.TryGetValue(farmerId, out List<string>? saved) && saved != null)
-                stored = saved;
-            else
-                stored = new List<string>(DefaultOrder);
-        }
-        catch { stored = new List<string>(DefaultOrder); }
+        config.PelicomOrder.TryGetValue(Game1.player.UniqueMultiplayerID, out var stored);
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var ordered = new List<int>(Entries.Length);
-        foreach (string id in stored)
+        if (stored != null)
         {
-            if (string.IsNullOrWhiteSpace(id) || !seen.Add(id))
-                continue;
-            if (!EntryIndexById.TryGetValue(id, out int index))
-                continue;
-            ordered.Add(index);
+            foreach (string id in stored)
+            {
+                if (!string.IsNullOrWhiteSpace(id) && entryIndexById.TryGetValue(id, out int index) && seen.Add(id))
+                    ordered.Add(index);
+            }
         }
-        foreach (string id in DefaultOrder)
+        foreach (var app in Entries)
         {
+            string id = app.Id;
             if (!seen.Add(id))
                 continue;
-            int index = EntryIndexById[id];
-            int exitPosition = ordered.IndexOf(ExitEntryIndex);
-            if (index == OptionsEntryIndex && exitPosition >= 0)
+            int index = entryIndexById[id];
+            int exitPosition = ordered.IndexOf(entryIndexById["exit"]);
+            if (index == entryIndexById["options"] && exitPosition >= 0)
                 ordered.Insert(exitPosition, index);
             else
                 ordered.Add(index);
@@ -130,9 +115,7 @@ partial class Pelicom : IClickableMenu
         long farmerId;
         try { farmerId = Game1.player.UniqueMultiplayerID; }
         catch { return; }
-        bool showBundles;
-        try { showBundles = isBundlesAvailable(); }
-        catch { showBundles = false; }
+        bool showBundles = BundlesWindow.IsAvailable();
         List<int> normalized = GetFullOrder();
         HashSet<string> endEntries = GetEndEntries(normalized);
         List<string> full = normalized.Select(index => Entries[index].Id)
@@ -144,7 +127,7 @@ partial class Pelicom : IClickableMenu
         var visibleWithoutDragged = new List<string>(full.Count);
         foreach (string id in full)
         {
-            if (EntryIndexById.TryGetValue(id, out int index) && index == BundlesEntryIndex && !showBundles)
+            if (id == "bundles" && !showBundles)
                 continue;
             visibleWithoutDragged.Add(id);
         }
@@ -192,5 +175,4 @@ partial class Pelicom : IClickableMenu
         CancelPress();
         autoHide.Reset();
     }
-
 }

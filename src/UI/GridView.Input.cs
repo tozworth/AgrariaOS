@@ -1,7 +1,4 @@
-using AgrariaOS.Configuration;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using StardewValley;
 
 namespace AgrariaOS.UI;
 
@@ -38,7 +35,7 @@ partial class GridView<TRow> where TRow : class
         }
         if (!scrollThumb.IsEmpty && scrollTrack.Contains(cursor))
         {
-            scrollDragOffset = scrollThumb.Contains(cursor) ? cursor.Y - scrollThumb.Y : scrollThumb.Height / 2;
+            scrollDragOffset = ScrollBar.GrabOffset(scrollThumb, cursor);
             Drag(cursor);
             return true;
         }
@@ -58,8 +55,7 @@ partial class GridView<TRow> where TRow : class
         }
         else if (scrollDragOffset.HasValue && scrollTrack.Height > scrollThumb.Height)
         {
-            double fraction = (double)(cursor.Y - scrollDragOffset.Value - scrollTrack.Y) / (scrollTrack.Height - scrollThumb.Height);
-            FirstRow = (int)Math.Round(Math.Clamp(fraction, 0, 1) * MaxFirstRow);
+            FirstRow = ScrollBar.RowAt(scrollTrack, scrollThumb, cursor.Y - scrollDragOffset.Value, MaxFirstRow);
         }
     }
 
@@ -143,5 +139,4 @@ partial class GridView<TRow> where TRow : class
             () => ToggleColumn(index), IsChecked: visibleColumns.Contains(index),
             IsEnabled: visibleColumns.Count > 1 || !visibleColumns.Contains(index))).ToArray();
     }
-
 }

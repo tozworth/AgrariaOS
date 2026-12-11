@@ -9,13 +9,13 @@ public sealed partial class ModEntry
 {
     private MailArchive mailArchive = null!;
 
-    private void InstallMailPatches()
+    private void InstallMailPatches(Harmony harmony)
     {
         mailArchive = new MailArchive(LogMailError);
         MailArchive.Active = mailArchive;
         try
         {
-            new Harmony(ModManifest.UniqueID).Patch(
+            harmony.Patch(
                 original: AccessTools.Constructor(typeof(LetterViewerMenu), new[] { typeof(string), typeof(string), typeof(bool) }),
                 postfix: new HarmonyMethod(typeof(ModEntry), nameof(CaptureMailPostfix)));
             Monitor.Log("Mail archive ready; mailbox deliveries and attachments are saved per farmer.", LogLevel.Info);

@@ -1,24 +1,12 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Integration;
-using AgrariaOS.Interactions;
 using AgrariaOS.Movement;
-using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Buildings;
-using StardewValley.Characters;
-using StardewValley.Locations;
-using StardewValley.Objects;
-using StardewValley.TerrainFeatures;
-using StardewValley.Tools;
-using System.Runtime.CompilerServices;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class OverviewWindow : OsWindow
+partial class OverviewWindow
 {
     private static bool IsControlHeld()
     {
@@ -63,7 +51,7 @@ partial class OverviewWindow : OsWindow
 
     private void QueueInteractions(IReadOnlyList<InteractRequest> requests)
     {
-        if (CanAct() && getMovement().EnqueueInteractions(requests))
+        if (CanAct() && movement.EnqueueInteractions(requests))
         {
             try { releaseFocus(); }
             catch { }
@@ -75,11 +63,10 @@ partial class OverviewWindow : OsWindow
         if (!CanAct() || !request.Valid())
             return;
         Point tile = request.Tile();
-        ClickToMove mover = getMovement();
-        if (mover.IsBusy)
-            mover.EnqueueInteract(request, tile);
+        if (movement.IsBusy)
+            movement.EnqueueInteract(request, tile);
         else
-            mover.StartInteract(request, tile);
+            movement.StartInteract(request, tile);
         try { releaseFocus(); }
         catch { }
     }
@@ -89,14 +76,13 @@ partial class OverviewWindow : OsWindow
         if (!CanAct())
             return;
         Point tile = row.GetTile();
-        ClickToMove mover = getMovement();
-        if (mover.IsBusy)
+        if (movement.IsBusy)
         {
-            if (!mover.EnqueueApproach(tile))
-                mover.StartApproach(tile);
+            if (!movement.EnqueueApproach(tile))
+                movement.StartApproach(tile);
         }
         else
-            mover.StartApproach(tile);
+            movement.StartApproach(tile);
         try { releaseFocus(); }
         catch { }
     }
@@ -130,5 +116,4 @@ partial class OverviewWindow : OsWindow
             return InteractProbe.TryResolveTransition(loc, farmer, transition);
         return InteractProbe.TryResolve(loc, farmer, tile, includeInRange: true);
     }
-
 }

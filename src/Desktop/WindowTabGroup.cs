@@ -1,8 +1,5 @@
 using AgrariaOS.Configuration;
-using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using StardewValley;
 
 namespace AgrariaOS.Desktop;
 
@@ -71,14 +68,4 @@ internal sealed partial class WindowTabGroup
     }
 
     internal void ClearDrawnTabs() => drawnTabs.Clear();
-
-
-
-
-
-
-
-
-
-
 }

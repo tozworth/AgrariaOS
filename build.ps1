@@ -1,26 +1,27 @@
 param(
     [switch]$Install,
-    [string]$GamePath,
+    [string]$GamePath = $env:GAME_PATH,
     [switch]$Launch
 )
 
 $ErrorActionPreference = 'Stop'
-$taskBuildArgs = @('build', (Join-Path $PSScriptRoot 'AgrariaOS.csproj'), '-c', 'Release')
-if ($GamePath) { $taskBuildArgs += "-p:GamePath=$GamePath" }
-if ($Install -or $Launch) { $taskBuildArgs += '-p:EnableModDeploy=true' }
-& dotnet @taskBuildArgs
+$project = Join-Path $PSScriptRoot 'AgrariaOS.csproj'
+$properties = @('-p:Configuration=Release')
+if ($GamePath) { $properties += "-p:GamePath=$GamePath" }
+$buildArgs = @('build', $project) + $properties
+if ($Install -or $Launch) { $buildArgs += '-p:EnableModDeploy=true' }
+& dotnet @buildArgs
 if ($LASTEXITCODE -ne 0) { throw "Build failed with exit code $LASTEXITCODE." }
 
 if ($Launch) {
     # Ask MSBuild for the same game path used by the mod build package.
-    $taskPathArgs = @('msbuild', (Join-Path $PSScriptRoot 'AgrariaOS.csproj'), '-p:Configuration=Release', '-getProperty:GamePath')
-    if ($GamePath) { $taskPathArgs += "-p:GamePath=$GamePath" }
-    $taskResolvedGamePath = & dotnet @taskPathArgs
+    $resolvedGamePath = & dotnet msbuild $project @properties -getProperty:GamePath
     if ($LASTEXITCODE -ne 0) { throw "Game path lookup failed with exit code $LASTEXITCODE." }
-    $taskResolvedGamePath = ($taskResolvedGamePath -join [Environment]::NewLine).Trim()
-    $taskSmapiPath = Join-Path $taskResolvedGamePath 'StardewModdingAPI.exe'
-    if (!(Test-Path -LiteralPath $taskSmapiPath -PathType Leaf)) {
-        throw "SMAPI launcher not found at '$taskSmapiPath'. Specify the game folder with -GamePath."
+    $resolvedGamePath = ($resolvedGamePath -join [Environment]::NewLine).Trim()
+    $launcher = if ($env:OS -eq 'Windows_NT') { 'StardewModdingAPI.exe' } else { 'StardewModdingAPI' }
+    $smapiPath = Join-Path $resolvedGamePath $launcher
+    if (!(Test-Path -LiteralPath $smapiPath -PathType Leaf)) {
+        throw "SMAPI launcher not found at '$smapiPath'. Specify the game folder with -GamePath."
     }
-    Start-Process -FilePath $taskSmapiPath -WorkingDirectory $taskResolvedGamePath
+    Start-Process -FilePath $smapiPath -WorkingDirectory $resolvedGamePath
 }

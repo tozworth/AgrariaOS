@@ -15,6 +15,7 @@ if (!(Test-Path -LiteralPath $taskGameDll -PathType Leaf)) {
     throw "Game assembly not found at '$taskGameDll'. Specify -GamePath or set GAME_PATH."
 }
 $GamePath = (Resolve-Path -LiteralPath $GamePath).Path
+$cacheRoot = [IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot '.artifacts/decompiled')).FullName
 $taskTools = Join-Path $PSScriptRoot '.artifacts/tools'
 $taskIlspy = Join-Path $taskTools $(if ($IsWindows) { 'ilspycmd.exe' } else { 'ilspycmd' })
 if (!(Test-Path -LiteralPath $taskIlspy -PathType Leaf)) {
@@ -32,10 +33,11 @@ if ($IncludeSmapi) { $taskAssemblies += @{ File = 'StardewModdingAPI.dll'; Cache
 foreach ($taskAssembly in $taskAssemblies) {
     $taskDll = Join-Path $GamePath $taskAssembly.File
     $taskHash = (Get-FileHash -LiteralPath $taskDll -Algorithm SHA256).Hash
-    $taskCache = Join-Path $PSScriptRoot ".artifacts/decompiled/$($taskAssembly.Cache)"
+    $taskCache = Join-Path $cacheRoot $taskAssembly.Cache
     $taskMetadataPath = Join-Path $taskCache '.cache.json'
     if (!$Force -and (Test-Path -LiteralPath $taskMetadataPath -PathType Leaf)) {
-        $taskMetadata = Get-Content -LiteralPath $taskMetadataPath -Raw | ConvertFrom-Json
+        try { $taskMetadata = Get-Content -LiteralPath $taskMetadataPath -Raw | ConvertFrom-Json }
+        catch { $taskMetadata = $null }
         if ($taskMetadata.Sha256 -eq $taskHash) {
             Write-Host "$($taskAssembly.File): cache is current."
             continue
@@ -59,7 +61,20 @@ foreach ($taskAssembly in $taskAssemblies) {
         Decompiler = $taskDecompilerVersion
         CreatedUtc = [DateTime]::UtcNow.ToString('o')
     } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $taskStaging '.cache.json')
-    if (Test-Path -LiteralPath $taskCache) { Remove-Item -LiteralPath $taskCache -Recurse -Force }
-    Move-Item -LiteralPath $taskStaging -Destination $taskCache
+    $backup = "$taskCache.previous-$([Guid]::NewGuid().ToString('N'))"
+    foreach ($directory in @($taskCache, $taskStaging, $backup)) {
+        if ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($directory)) -ne $cacheRoot) {
+            throw "Unexpected cache path '$directory'."
+        }
+    }
+    if (Test-Path -LiteralPath $taskCache) { [IO.Directory]::Move($taskCache, $backup) }
+    try { [IO.Directory]::Move($taskStaging, $taskCache) }
+    catch {
+        if ((Test-Path -LiteralPath $backup) -and !(Test-Path -LiteralPath $taskCache)) {
+            [IO.Directory]::Move($backup, $taskCache)
+        }
+        throw
+    }
+    if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
     Write-Host "$($taskAssembly.File): cache refreshed."
 }

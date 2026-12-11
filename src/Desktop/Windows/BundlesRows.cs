@@ -1,18 +1,11 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Hud;
-using AgrariaOS.Integration;
 using AgrariaOS.UI;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Locations;
 using StardewValley.Menus;
 using System.Globalization;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class BundlesWindow : OsWindow
+partial class BundlesWindow
 {
     private static (BundleRow[] Rows, string Footer) BuildRows(Snapshot snapshot, TreeNode? selected)
     {
@@ -192,5 +185,4 @@ partial class BundlesWindow : OsWindow
             Completed = completed;
         }
     }
-
 }

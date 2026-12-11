@@ -66,8 +66,7 @@ partial class GridView<TRow> where TRow : class
         }
         if (!scrollThumb.IsEmpty)
         {
-            batch.Draw(Game1.staminaRect, scrollTrack, UiStyle.Border * (config.Opacity * 0.45f));
-            batch.Draw(Game1.staminaRect, scrollThumb, UiStyle.Muted * config.Opacity);
+            ScrollBar.Draw(batch, scrollTrack, scrollThumb, config.Opacity);
         }
         if (!footerBounds.IsEmpty)
         {
@@ -92,5 +91,4 @@ partial class GridView<TRow> where TRow : class
         }
         UiText.DrawCell(batch, columns[column].Heading, textBounds, UiStyle.Primary, config, columns[column].RightAligned);
     }
-
 }

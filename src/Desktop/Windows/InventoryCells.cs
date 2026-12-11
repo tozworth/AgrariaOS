@@ -1,29 +1,14 @@
-using AgrariaOS.Configuration;
 using AgrariaOS.UI;
-using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
 using System.Globalization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
 using StardewValley.Objects;
-using StardewValley.Tools;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class InventoryWindow : OsWindow
+partial class InventoryWindow
 {
-    private static void DrawNameCell(SpriteBatch batch, Item item, Rectangle bounds, ModConfig config)
-    {
-        DrawItemIcon(batch, item, new Rectangle(bounds.X + Padding,
-            bounds.Y + (bounds.Height - IconSize) / 2, IconSize, IconSize), config.Opacity);
-        bounds.X += IconSize + Padding;
-        bounds.Width -= IconSize + Padding;
-        UiText.DrawCell(batch, item.DisplayName, bounds, UiStyle.Primary, config);
-    }
-
     private static long? GetValue(Item item, bool knowsPrices)
     {
         // Stardew 1.6.15 IClickableMenu.drawHoverText's Price Catalogue branch.
@@ -38,30 +23,6 @@ partial class InventoryWindow : OsWindow
 
     private static string GetValueText(Item item, bool knowsPrices)
         => GetValue(item, knowsPrices) is { } value ? value.ToString("N0", CultureInfo.InvariantCulture) + " g" : "";
-
-    private static void DrawItemIcon(SpriteBatch batch, Item item, Rectangle bounds, float opacity)
-    {
-        // Registry sprites fit inside the cell without vanilla's 64px recipe/bar overlays.
-        // Keep normal 16px item sprites at their native size and fit larger item types.
-        var data = ItemRegistry.GetDataOrErrorItem(item is MeleeWeapon weapon ? weapon.GetDrawnItemId() : item.QualifiedItemId);
-        Rectangle source = data.GetSourceRect(0, GetIconSpriteIndex(item));
-        float scale = Math.Min((float)bounds.Width / source.Width, (float)bounds.Height / source.Height);
-        if (scale >= 1)
-            scale = MathF.Floor(scale);
-        int width = Math.Max(1, (int)(source.Width * scale));
-        int height = Math.Max(1, (int)(source.Height * scale));
-        Rectangle destination = new(bounds.X + (bounds.Width - width) / 2, bounds.Y + (bounds.Height - height) / 2, width, height);
-        Color tint = item is ColoredObject colored && colored.ColorSameIndexAsParentSheetIndex ? colored.color.Value : Color.White;
-        batch.Draw(data.GetTexture(), destination, source, tint * opacity);
-        if (item is ColoredObject overlay && !overlay.ColorSameIndexAsParentSheetIndex)
-            batch.Draw(data.GetTexture(), destination, data.GetSourceRect(1, item.ParentSheetIndex), overlay.color.Value * opacity);
-
-        if (item.Quality > 0)
-        {
-            Rectangle star = item.Quality < 4 ? new Rectangle(338 + (item.Quality - 1) * 8, 400, 8, 8) : new Rectangle(346, 392, 8, 8);
-            batch.Draw(Game1.mouseCursors, new Rectangle(bounds.Right - 8, bounds.Bottom - 8, 8, 8), star, Color.White * opacity);
-        }
-    }
 
     private static void DrawChestIcon(SpriteBatch batch, Chest chest, Point position, int iconSize, float opacity)
     {
@@ -114,10 +75,4 @@ partial class InventoryWindow : OsWindow
             UiStyle.DrawIcon(batch, UiStyle.InventoryIcon, position, 2, opacity);
         }
     }
-
-    private static int? GetIconSpriteIndex(Item item)
-        // Object menu sprites support per-instance indices. Tools use the registry's
-        // default sprite; their legacy ParentSheetIndex addresses a different layout.
-        => item is StardewValley.Object ? item.ParentSheetIndex : null;
-
 }

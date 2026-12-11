@@ -12,13 +12,13 @@ namespace AgrariaOS;
 
 public sealed partial class ModEntry
 {
-    private void InstallHudPatches()
+    private void InstallHudPatches(Harmony harmony)
     {
         try
         {
             // Replacing this one menu's drawing preserves vanilla HUD visibility and UI scaling.
             // Harmony is provided by SMAPI; it isn't bundled with this mod.
-            new Harmony(ModManifest.UniqueID).Patch(
+            harmony.Patch(
                 original: AccessTools.DeclaredMethod(typeof(DayTimeMoneyBox), nameof(DayTimeMoneyBox.draw), new[] { typeof(SpriteBatch) }),
                 prefix: new HarmonyMethod(typeof(ModEntry), nameof(DrawClockPrefix))
             );
@@ -32,10 +32,9 @@ public sealed partial class ModEntry
 
         if (patchInstalled)
         {
-            InstallNotificationPatches();
+            InstallNotificationPatches(harmony);
             try
             {
-                var harmony = new Harmony(ModManifest.UniqueID);
                 harmony.Patch(
                     original: AccessTools.DeclaredMethod(typeof(Toolbar), nameof(Toolbar.draw), new[] { typeof(SpriteBatch) }),
                     prefix: new HarmonyMethod(typeof(ModEntry), nameof(DrawToolbarPrefix))
@@ -61,7 +60,7 @@ public sealed partial class ModEntry
         {
             try
             {
-                new Harmony(ModManifest.UniqueID).Patch(
+                harmony.Patch(
                     original: AccessTools.DeclaredMethod(typeof(Game1), "drawHUD"),
                     transpiler: new HarmonyMethod(typeof(ModEntry), nameof(DrawHudTranspiler))
                 );
@@ -110,19 +109,19 @@ public sealed partial class ModEntry
         ModEntry mod = Instance;
         if (!mod.UseCompactToolbar)
         {
-            mod.toolbarRenderer.Value.RestoreLayout(__instance);
+            mod.Screen.Toolbar.RestoreLayout(__instance);
             return true;
         }
 
         try
         {
-            mod.toolbarRenderer.Value.Draw(b, __instance, mod.config, mod.UseTextVitals, mod.pelicom.Value.IsVisible);
+            mod.Screen.Toolbar.Draw(b, __instance, mod.config, mod.UseTextVitals, mod.Screen.Pelicom.IsVisible);
             return false;
         }
         catch (Exception ex)
         {
-            mod.osHudActive.Value = false;
-            mod.toolbarRenderer.Value.RestoreLayout(__instance);
+            mod.Screen.HudActive = false;
+            mod.Screen.Toolbar.RestoreLayout(__instance);
             mod.Monitor.Log($"Compact toolbar failed; restored the vanilla HUD.\n{ex}", LogLevel.Error);
             return true;
         }
@@ -131,7 +130,7 @@ public sealed partial class ModEntry
     private static void ResizeToolbarPostfix(Toolbar __instance)
     {
         if (Instance.UseCompactToolbar)
-            Instance.toolbarRenderer.Value.ApplyDrawnLayout(__instance);
+            Instance.Screen.Toolbar.ApplyDrawnLayout(__instance);
     }
 
     private static bool ToolbarBoundsPrefix(Toolbar __instance, int x, int y, ref bool __result)
@@ -139,12 +138,12 @@ public sealed partial class ModEntry
         ModEntry mod = Instance;
         if (!mod.UseCompactToolbar)
         {
-            mod.toolbarRenderer.Value.RestoreLayout(__instance);
+            mod.Screen.Toolbar.RestoreLayout(__instance);
             return true;
         }
 
         // Vanilla assumes 64px slots here; use the visible strip so adjacent world clicks pass through.
-        Rectangle strip = mod.toolbarRenderer.Value.GetDrawnBounds(__instance);
+        Rectangle strip = mod.Screen.Toolbar.GetDrawnBounds(__instance);
         __result = strip.Contains(x, y);
         return false;
     }
@@ -152,20 +151,20 @@ public sealed partial class ModEntry
     private static bool DrawClockPrefix(DayTimeMoneyBox __instance, SpriteBatch b)
     {
         ModEntry mod = Instance;
-        if (!mod.config.Enabled || !mod.osHudActive.Value || !Context.IsWorldReady || __instance != Game1.dayTimeMoneyBox)
+        if (!mod.config.Enabled || !mod.Screen.HudActive || !Context.IsWorldReady || __instance != Game1.dayTimeMoneyBox)
             return true;
 
         try
         {
-            Rectangle workArea = mod.pelicom.Value.IsVisible ? Pelicom.GetHudWorkArea(mod.config)
+            Rectangle workArea = mod.Screen.Pelicom.IsVisible ? Pelicom.GetHudWorkArea(mod.config)
                 : new Rectangle(0, 0, Game1.uiViewport.Width - 8, Game1.uiViewport.Height - 8);
-            mod.statusReadoutRenderer.Value.Draw(b, __instance, mod.config, workArea);
+            mod.Screen.StatusReadout.Draw(b, __instance, mod.config, workArea);
             return false;
         }
         catch (Exception ex)
         {
             // Fail once per screen, then let vanilla restore its drawing and button positions.
-            mod.osHudActive.Value = false;
+            mod.Screen.HudActive = false;
             mod.Monitor.Log($"Status readout failed; restored the vanilla clock.\n{ex}", LogLevel.Error);
             return true;
         }

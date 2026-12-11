@@ -1,18 +1,8 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
 using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
-using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
 using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
@@ -21,8 +11,8 @@ partial class WindowManager
 {
     private void BeginItemDrag(OsWindow window, Point cursor, IInputHelper input)
     {
-        bool control = IsHeld(input, SButton.LeftControl) || IsHeld(input, SButton.RightControl);
-        bool shift = IsHeld(input, SButton.LeftShift) || IsHeld(input, SButton.RightShift);
+        bool control = UiInput.IsHeld(input, SButton.LeftControl) || UiInput.IsHeld(input, SButton.RightControl);
+        bool shift = UiInput.IsHeld(input, SButton.LeftShift) || UiInput.IsHeld(input, SButton.RightShift);
         if (window is InventoryWindow inventory && !HasPendingTransfer)
         {
             pressedItem = inventory.SelectRow(cursor, control, shift);
@@ -142,16 +132,4 @@ partial class WindowManager
         }
         return null;
     }
-
-
-
-
-
-
-
-
-
-
-
-
 }

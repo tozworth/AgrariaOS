@@ -1,15 +1,8 @@
-using System.Collections;
 using System.Reflection;
-using System.Runtime.CompilerServices;
-using AgrariaOS.Desktop.Windows;
 using AgrariaOS.UI;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
-using StardewValley;
 using StardewValley.Menus;
-using StardewValley.TerrainFeatures;
 
 namespace AgrariaOS.Integration;
 
@@ -86,5 +79,4 @@ partial class LookupAnythingIntegration
 
     private static MethodInfo RequireMethod(Type type, string name)
         => AccessTools.DeclaredMethod(type, name) ?? throw new MissingMethodException(type.FullName, name);
-
 }

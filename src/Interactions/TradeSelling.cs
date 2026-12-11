@@ -1,9 +1,6 @@
-using System.Globalization;
-using System.Reflection;
 using StardewValley;
 using StardewValley.Locations;
 using StardewValley.Menus;
-using StardewValley.Triggers;
 
 namespace AgrariaOS.Interactions;
 
@@ -105,5 +102,4 @@ internal static partial class TradeActions
         }
         catch { }
     }
-
 }

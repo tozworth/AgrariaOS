@@ -53,7 +53,7 @@ internal sealed partial class MiningLedgerWindow : OsWindow
         Rectangle graphBounds = new(contentBounds.X, contentBounds.Y, contentBounds.Width, graphHeight);
         Rectangle gridBounds = new(contentBounds.X, contentBounds.Y + graphHeight,
             contentBounds.Width, Math.Max(0, contentBounds.Height - graphHeight));
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         DrawGraph(batch, graphBounds, day, rows, cursor, config);
         grid.SetRows(rows);
         grid.Draw(batch, gridBounds, rowHeight, config, cursor, "No ore recorded today.",
@@ -61,26 +61,9 @@ internal sealed partial class MiningLedgerWindow : OsWindow
     }
 
     internal override void ReceiveContentClick(Point cursor, bool leftClick) => grid.ReceiveClick(cursor, leftClick);
-    internal override void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged)
-        => grid.ConfigureColumnVisibility(hiddenColumns, onChanged);
-
-    internal override void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged)
-        => grid.ConfigureColumnWidths(widths, onChanged);
+    internal override IGridColumns Columns => grid;
     internal override ContextMenuItem[]? GetContextMenuItems(Point cursor) => grid.GetHeaderContextMenuItems(cursor);
     internal override void DragContent(Point cursor) => grid.Drag(cursor);
     internal override void EndContentDrag() => grid.EndDrag();
     internal override void ReceiveScroll(int delta) => grid.ReceiveScroll(delta);
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

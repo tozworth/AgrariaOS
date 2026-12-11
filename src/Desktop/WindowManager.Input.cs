@@ -1,19 +1,7 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
-using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
-using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
-using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
 
@@ -164,7 +152,7 @@ partial class WindowManager
         }
         else if (group.TitleBounds.Contains(cursor))
         {
-            bool detachModifier = IsHeld(input, SButton.LeftShift) || IsHeld(input, SButton.RightShift);
+            bool detachModifier = UiInput.IsHeld(input, SButton.LeftShift) || UiInput.IsHeld(input, SButton.RightShift);
             OsWindow tab = pressedTab ?? group.Active;
             if (detachModifier && group.Tabs.Count > 1)
             {
@@ -262,11 +250,6 @@ partial class WindowManager
         return true;
     }
 
-
-
-
-
-
     private OsWindow? GetWindowAt(Point cursor)
     {
         if (!CanReceiveInput)
@@ -275,10 +258,4 @@ partial class WindowManager
         return drawnWindows.LastOrDefault(window => window.IsValid && !window.IsMinimized
             && windows.Contains(window) && window.Bounds.Contains(cursor));
     }
-
-
-
-
-
-
 }

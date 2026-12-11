@@ -1,8 +1,6 @@
 using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.Pathfinding;
-using StardewValley.Tools;
-using StardewValley.Characters;
 
 namespace AgrariaOS.Movement;
 
@@ -88,7 +86,6 @@ partial class ClickToMove
                 target = null;
                 warpDestination = null;
                 path = closest;
-                LastDebug = $"Fallback click={desired} dest={fallback} loc={location?.Name} playerTile={start}";
             }
         }
         if (path == null)
@@ -110,5 +107,4 @@ partial class ClickToMove
         stalledMilliseconds = 0;
         return true;
     }
-
 }

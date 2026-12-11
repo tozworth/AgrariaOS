@@ -14,8 +14,6 @@ internal sealed class WalletWindow : OsWindow
 {
     internal const string WindowId = "Wallet";
     private const int Padding = GridView<WalletRow>.Padding;
-    private static readonly Color GainColor = new(137, 221, 151);
-    private static readonly Color LossColor = new(235, 130, 130);
     private readonly WalletLedger ledger;
     private readonly GridView<WalletRow> grid = new(
         GridColumn<WalletRow>.Create("Date", 150, 70, row => row.DateText, row => row.Order, id: "date"),
@@ -28,7 +26,7 @@ internal sealed class WalletWindow : OsWindow
         GridColumn<WalletRow>.Create("Balance", 96, 44, row => row.BalanceText, row => row.Balance,
             rightAligned: true, id: "balance"));
 
-    internal WalletWindow(ModConfig config, WalletLedger ledger) => this.ledger = ledger;
+    internal WalletWindow(WalletLedger ledger) => this.ledger = ledger;
 
     internal override string Id => WindowId;
     internal override string Title => "Wallet";
@@ -60,7 +58,7 @@ internal sealed class WalletWindow : OsWindow
         }
         WalletRow[] rows = ledger.GetEntries(farmerId)
             .Select(entry => new WalletRow(entry, config.Use24HourClock)).ToArray();
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         string? footer = rows.Length == 0 ? null
             : rows.Length == 1 ? "1 transaction" : $"{rows.Length} transactions";
         grid.SetRows(rows);
@@ -71,11 +69,7 @@ internal sealed class WalletWindow : OsWindow
     internal override void ReceiveContentClick(Point cursor, bool leftClick)
         => grid.ReceiveClick(cursor, leftClick);
     internal override ContextMenuItem[]? GetContextMenuItems(Point cursor) => grid.GetHeaderContextMenuItems(cursor);
-    internal override void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged)
-        => grid.ConfigureColumnVisibility(hiddenColumns, onChanged);
-
-    internal override void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged)
-        => grid.ConfigureColumnWidths(widths, onChanged);
+    internal override IGridColumns Columns => grid;
     internal override void DragContent(Point cursor) => grid.Drag(cursor);
     internal override void EndContentDrag() => grid.EndDrag();
     internal override void ReceiveScroll(int delta) => grid.ReceiveScroll(delta);
@@ -92,7 +86,7 @@ internal sealed class WalletWindow : OsWindow
 
     private static void DrawAmountCell(SpriteBatch batch, WalletRow row, Rectangle bounds, ModConfig config)
     {
-        Color color = row.Amount > 0 ? GainColor : row.Amount < 0 ? LossColor : UiStyle.Muted;
+        Color color = row.Amount > 0 ? UiStyle.Positive : row.Amount < 0 ? UiStyle.Negative : UiStyle.Muted;
         UiText.DrawCell(batch, row.AmountText, bounds, color, config, rightAligned: true);
     }
 

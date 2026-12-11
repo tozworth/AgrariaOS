@@ -1,18 +1,8 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
 using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
 using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
-using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
 using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
@@ -53,7 +43,7 @@ partial class WindowManager
             catch (Exception ex)
             {
                 source.TransferStatus = "Merge failed.";
-                onTransferFailed(ex);
+                OnTransferFailed(ex);
             }
             return;
         }
@@ -120,7 +110,7 @@ partial class WindowManager
                 catch (Exception ex)
                 {
                     source.TransferStatus = "Merge failed.";
-                    onTransferFailed(ex);
+                    OnTransferFailed(ex);
                 }
                 finally
                 {
@@ -138,8 +128,7 @@ partial class WindowManager
         {
             CompletePending();
             source.TransferStatus = "Merge failed.";
-            onTransferFailed(ex);
+            OnTransferFailed(ex);
         }
     }
-
 }

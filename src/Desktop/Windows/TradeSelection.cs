@@ -1,18 +1,9 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Integration;
-using AgrariaOS.Interactions;
-using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
-using StardewValley.Objects;
-using StardewValley.Tools;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class TradeWindow : OsWindow
+partial class TradeWindow
 {
     internal ISalable? SelectRow(Point cursor, bool control, bool shift)
     {
@@ -23,8 +14,7 @@ partial class TradeWindow : OsWindow
         {
             if (grid.RowsBounds.Contains(cursor) && !control && !shift)
             {
-                selected.Clear();
-                anchor = null;
+                selection.Clear();
                 TransferStatus = null;
             }
             return null;
@@ -32,17 +22,13 @@ partial class TradeWindow : OsWindow
         if (!shop.forSale.Any(current => ReferenceEquals(current, item)))
             return null;
         ISalable[] displayed = grid.Rows.Where(displayed => shop.forSale.Any(current => ReferenceEquals(current, displayed))).ToArray();
-        Click(item, displayed, control, shift);
+        selection.Click(item, displayed, control, shift);
         TransferStatus = null;
-        return selected.Contains(item) ? item : null;
+        return selection.Contains(item) ? item : null;
     }
 
     internal void CollapseSelection(ISalable item)
-    {
-        selected.Clear();
-        selected.Add(item);
-        anchor = item;
-    }
+        => selection.SelectOnly(item);
 
     internal ISalable? GetRowAt(Point cursor) => grid.GetRow(cursor);
 
@@ -52,21 +38,9 @@ partial class TradeWindow : OsWindow
     {
         if (shop == null)
             return;
-        selected.Clear();
-        foreach (ISalable item in shop.forSale)
-            selected.Add(item);
-        anchor = shop.forSale.Count > 0 ? shop.forSale[0] : null;
+        selection.SelectAll(shop.forSale);
         TransferStatus = null;
     }
 
-    internal ISalable[] SelectedItems
-    {
-        get
-        {
-            if (shop == null)
-                return Array.Empty<ISalable>();
-            return shop.forSale.Where(selected.Contains).ToArray();
-        }
-    }
-
+    internal ISalable[] SelectedItems => shop == null ? Array.Empty<ISalable>() : selection.InSourceOrder(shop.forSale);
 }

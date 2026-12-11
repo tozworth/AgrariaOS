@@ -1,26 +1,41 @@
 using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
-using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
-using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
-using AgrariaOS.Wallet;
-using AgrariaOS.UI;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
-using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
 
 partial class WindowManager
 {
-    internal void RestoreSavedWindows(NotificationHistory notifications, ChatSession chat, MiningLedger ledger, WalletLedger wallet)
+    private void RestoreWindowSettings(OsWindow window)
+    {
+        // Resolve ownership on first open, after the save's farmer is available.
+        long farmerId = Game1.player.UniqueMultiplayerID;
+        if (layouts == null)
+        {
+            if (!config.WindowLayouts.TryGetValue(farmerId, out layouts))
+                config.WindowLayouts[farmerId] = layouts = new();
+        }
+        if (layouts.TryGetValue(window.Id, out WindowPlacement? placement))
+            window.RestorePlacement(placement);
+        if (window.Columns is not { } grid)
+            return;
+        if (!config.WindowHiddenColumns.TryGetValue(farmerId, out Dictionary<string, string[]>? columnLayouts))
+            config.WindowHiddenColumns[farmerId] = columnLayouts = new();
+        grid.ConfigureColumnVisibility(columnLayouts.GetValueOrDefault(window.Id) ?? Array.Empty<string>(), hiddenColumns =>
+        {
+            columnLayouts[window.Id] = hiddenColumns;
+            saveConfig();
+        });
+        if (!config.WindowColumnWidths.TryGetValue(farmerId, out Dictionary<string, Dictionary<string, int>>? columnWidths))
+            config.WindowColumnWidths[farmerId] = columnWidths = new();
+        grid.ConfigureColumnWidths(columnWidths.GetValueOrDefault(window.Id) ?? new Dictionary<string, int>(), widths =>
+        {
+            columnWidths[window.Id] = widths;
+            saveConfig();
+        });
+    }
+
+    internal void RestoreSavedWindows()
     {
         if (!Context.IsWorldReady)
             return;
@@ -34,27 +49,11 @@ partial class WindowManager
         {
             foreach (WindowOpenState state in saved.ToArray())
             {
-                if (state == null || string.IsNullOrWhiteSpace(state.Id) || !PersistentWindowIds.Contains(state.Id))
+                if (state == null || string.IsNullOrWhiteSpace(state.Id) || !persistentApps.TryGetValue(state.Id, out var app))
                     continue;
                 try
                 {
-                    switch (state.Id)
-                    {
-                        case OverviewWindow.WindowId: OpenOverview(); break;
-                        case MailWindow.WindowId: OpenMail(); break;
-                        case JournalWindow.WindowId: OpenJournal(); break;
-                        case InventoryWindow.WindowId: OpenInventory(); break;
-                        case LivestockWindow.WindowId: OpenLivestock(); break;
-                        case SocialWindow.WindowId: OpenSocial(); break;
-                        case MiningLedgerWindow.WindowId: OpenMiningLedger(ledger); break;
-                        case BundlesWindow.WindowId: OpenBundles(); break;
-                        case WalletWindow.WindowId: OpenWallet(wallet); break;
-                        case NotificationsWindow.WindowId: OpenNotifications(notifications); break;
-                        case ChatWindow.WindowId: OpenChat(chat); break;
-                        case NotesWindow.WindowId: OpenNotes(); break;
-                        case OptionsWindow.WindowId: OpenOptions(); break;
-                        default: continue;
-                    }
+                    app.Open();
                     if (state.IsMinimized && windows.FirstOrDefault(window => window.Id == state.Id) is { } opened)
                         opened.IsMinimized = true;
                 }
@@ -79,7 +78,7 @@ partial class WindowManager
         {
             long farmerId = Game1.player.UniqueMultiplayerID;
             List<WindowOpenState> current = windows
-                .Where(window => window.IsValid && PersistentWindowIds.Contains(window.Id))
+                .Where(window => window.IsValid && persistentApps.ContainsKey(window.Id))
                 .Select(window => new WindowOpenState { Id = window.Id, IsMinimized = window.IsMinimized })
                 .ToList();
             if (config.OpenWindows.TryGetValue(farmerId, out List<WindowOpenState>? saved) && saved != null
@@ -189,5 +188,4 @@ partial class WindowManager
         if (group.Tabs.Count < 2)
             tabGroups.Remove(group);
     }
-
 }

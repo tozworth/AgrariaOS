@@ -1,19 +1,8 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Chat;
 using AgrariaOS.Desktop.Windows;
-using AgrariaOS.Notifications;
-using AgrariaOS.Interactions;
-using AgrariaOS.Integration;
-using AgrariaOS.Mining;
-using AgrariaOS.Movement;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Menus;
-using StardewValley.Objects;
 
 namespace AgrariaOS.Desktop;
 
@@ -71,7 +60,7 @@ partial class WindowManager
         ProcessBuyQueue();
         // Suppression reports the button released to the game on subsequent ticks.
         // SMAPI retains the suppression flag until the physical button is released.
-        bool leftButtonHeld = IsHeld(input, SButton.MouseLeft);
+        bool leftButtonHeld = UiInput.IsHeld(input, SButton.MouseLeft);
         if (!CanReceiveInput)
         {
             focusedWindow = null;
@@ -80,7 +69,7 @@ partial class WindowManager
             return;
         }
 
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         if (!leftButtonHeld)
         {
             FinishItemDrag(cursor);
@@ -144,5 +133,4 @@ partial class WindowManager
         WindowTabGroup? hoveredGroup = FindGroup(hovered);
         return hoveredGroup != null ? hoveredGroup.GetResizeEdges(cursor) : hovered.GetResizeEdges(cursor);
     }
-
 }

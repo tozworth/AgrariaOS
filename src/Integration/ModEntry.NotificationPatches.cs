@@ -8,11 +8,10 @@ namespace AgrariaOS;
 
 public sealed partial class ModEntry
 {
-    private void InstallNotificationPatches()
+    private void InstallNotificationPatches(Harmony harmony)
     {
         try
         {
-            var harmony = new Harmony(ModManifest.UniqueID);
             harmony.Patch(
                 original: AccessTools.DeclaredMethod(typeof(Game1), nameof(Game1.addHUDMessage), new[] { typeof(HUDMessage) }),
                 prefix: new HarmonyMethod(typeof(ModEntry), nameof(CaptureNotificationPrefix)));
@@ -38,7 +37,7 @@ public sealed partial class ModEntry
             return;
         try
         {
-            mod.notificationHistory.Value.Record(message);
+            mod.Screen.Notifications.Record(message);
         }
         catch (Exception ex)
         {
@@ -55,14 +54,14 @@ public sealed partial class ModEntry
         int previousHeight = heightUsed;
         try
         {
-            mod.notificationBubbleRenderer.Value.Draw(b, __instance, ref heightUsed, mod.config,
-                mod.pelicom.Value.NotificationBounds);
+            mod.Screen.NotificationBubbles.Draw(b, __instance, ref heightUsed, mod.config,
+                mod.Screen.Pelicom.NotificationBounds);
             return false;
         }
         catch (Exception ex)
         {
             heightUsed = previousHeight;
-            mod.osHudActive.Value = false;
+            mod.Screen.HudActive = false;
             mod.Monitor.Log($"Notification drawing failed; restored the vanilla HUD.\n{ex}", LogLevel.Error);
             return true;
         }

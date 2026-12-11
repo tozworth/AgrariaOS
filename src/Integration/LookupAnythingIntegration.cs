@@ -2,14 +2,10 @@ using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using AgrariaOS.Desktop.Windows;
-using AgrariaOS.UI;
 using HarmonyLib;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
-using StardewValley.TerrainFeatures;
 
 namespace AgrariaOS.Integration;
 
@@ -131,25 +127,6 @@ internal sealed partial class LookupAnythingIntegration
         monitor.Log($"Lookup Anything desktop integration disabled; ordinary LA remains available.\n{error}", LogLevel.Warn);
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     internal void ReportFailure(Exception error)
         => monitor.Log($"Lookup Anything window failed.\n{error}", LogLevel.Warn);
-
-
-
-
-
 }

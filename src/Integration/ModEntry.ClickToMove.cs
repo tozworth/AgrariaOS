@@ -12,7 +12,7 @@ namespace AgrariaOS;
 public sealed partial class ModEntry
 {
     private readonly AnimalQueueOutline animalQueueOutline = new();
-    private bool CanQueueClickToMove => UsePelicom && config.ClickToMove && !clickToMoveFailed.Value
+    private bool CanQueueClickToMove => UsePelicom && config.ClickToMove && !Screen.ClickToMoveFailed
         && Context.IsPlayerFree && !HasDesktopFocus && !Game1.IsChatting && !Game1.eventUp && Game1.currentMinigame == null
         && Game1.farmEvent == null && !Game1.paused && !Game1.HostPaused && !Game1.fadeToBlack
         && !Game1.freezeControls && !Game1.panMode && Game1.locationRequest == null
@@ -22,14 +22,14 @@ public sealed partial class ModEntry
         // Weapons keep vanilla left-click (swing/aim); never start or continue pathfinding while armed.
         && Game1.player.CurrentTool is not MeleeWeapon && Game1.player.CurrentTool is not Slingshot;
 
-    private bool CanClickToMove => CanQueueClickToMove && !boxSelectDrag.Value.IsActive
+    private bool CanClickToMove => CanQueueClickToMove && !Screen.BoxSelectDrag.IsActive
         && Context.CanPlayerMove && !Game1.player.UsingTool
         && !Game1.player.FarmerSprite.PauseForSingleAnimation;
 
     // Crop harvesting sets CanMove=false until its pickup animation finishes.
     // Selection continues; deferred collection legs wait for normal movement to resume.
     private bool CanSelectCollections => CanQueueClickToMove
-        && (!Game1.player.UsingTool || clickToMove.Value.IsToolActive);
+        && (!Game1.player.UsingTool || Screen.Movement.IsToolActive);
 
     private static bool HasManualMovement()
     {
@@ -79,11 +79,11 @@ public sealed partial class ModEntry
         try
         {
             if (beforeUpdate)
-                clickToMove.Value.BeforeUpdate(CanClickToMove, Context.IsWorldReady && HasManualMovement());
+                Screen.Movement.BeforeUpdate(CanClickToMove, Context.IsWorldReady && HasManualMovement());
             else
             {
-                clickToMove.Value.AfterUpdate(CanClickToMove);
-                if (clickToMove.Value.TryConsumeInteractArrival(out Point tile, out var perform))
+                Screen.Movement.AfterUpdate(CanClickToMove);
+                if (Screen.Movement.TryConsumeInteractArrival(out Point tile, out var perform))
                     TryPerformInteractArrival(tile, perform);
             }
         }
@@ -95,12 +95,10 @@ public sealed partial class ModEntry
 
     private void OnClickToMoveFailed(Exception ex)
     {
-        machineCollectDrag.Value.Reset();
-        boxSelectDrag.Value.Reset();
-        rockMiningDrag.Value.Reset();
-        animalHarvestDrag.Value.Reset();
-        clickToMove.Value.Cancel();
-        clickToMoveFailed.Value = true;
+        Screen.TargetStroke.Reset();
+        Screen.BoxSelectDrag.Reset();
+        Screen.Movement.Cancel();
+        Screen.ClickToMoveFailed = true;
         Monitor.Log($"Click-to-move failed; restored vanilla left-click for this screen.\n{ex}", LogLevel.Error);
     }
 
@@ -108,7 +106,7 @@ public sealed partial class ModEntry
     // movement (CanClickToMove is false while UsingTool) but must still append to
     // the queue. Every other gate stays so menus/events/weapons never queue.
     private bool CanAppendToQueue => CanQueueClickToMove
-        && clickToMove.Value.IsBusy && (Game1.player.UsingTool || clickToMove.Value.IsToolActive);
+        && Screen.Movement.IsBusy && (Game1.player.UsingTool || Screen.Movement.IsToolActive);
 
     private bool TryQueueLeftClick(Point tile)
     {
@@ -121,19 +119,19 @@ public sealed partial class ModEntry
             // Warps change location and invalidate the queue; let Start replace instead.
             if (Movement.WarpDestination.Resolve(Game1.currentLocation, Game1.player, tile) != null)
                 return false;
-            return clickToMove.Value.EnqueueLeftExplicit(tile);
+            return Screen.Movement.EnqueueLeftExplicit(tile);
         }
-        if (!clickToMove.Value.IsBusy)
+        if (!Screen.Movement.IsBusy)
             return false;
-        return clickToMove.Value.TryEnqueueToolOrApproach(tile);
+        return Screen.Movement.TryEnqueueToolOrApproach(tile);
     }
 
     private void DrawMoveDestination(SpriteBatch batch)
     {
         // Keep indicators visible while swinging/talking so the queue stays readable.
-        if (!UsePelicom || clickToMoveFailed.Value || !Context.IsWorldReady)
+        if (!UsePelicom || Screen.ClickToMoveFailed || !Context.IsWorldReady)
             return;
-        var queued = clickToMove.Value.GetQueueDisplay();
+        var queued = Screen.Movement.GetQueueDisplay();
         if (queued.Count == 0)
             return;
         const int length = 12;

@@ -129,5 +129,4 @@ partial class WindowTabGroup
         else
             batch.Draw(Game1.staminaRect, new Rectangle(x, y + 7, 9, 1), color);
     }
-
 }

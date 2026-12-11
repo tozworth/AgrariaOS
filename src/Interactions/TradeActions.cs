@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Reflection;
 using StardewValley;
-using StardewValley.Locations;
 using StardewValley.Menus;
-using StardewValley.Triggers;
 
 namespace AgrariaOS.Interactions;
 
@@ -23,10 +21,7 @@ internal static partial class TradeActions
 
     internal static bool IsStorageShop(ShopMenu shop)
     {
-        if (StorageShopIds.Contains(shop.ShopId))
-            return true;
-        try { return StorageShopField?.GetValue(shop) is true; }
-        catch { return false; }
+        return StorageShopIds.Contains(shop.ShopId) || HasStorageShopFlag(shop);
     }
 
     internal static float GetSellPercentage(ShopMenu shop)
@@ -68,13 +63,6 @@ internal static partial class TradeActions
     internal static int? PriceValue(ShopMenu shop, ISalable salable)
         => shop.itemPriceAndStock.TryGetValue(salable, out ItemStockInformation? stock) ? stock.Price : null;
 
-    internal static int? StockValue(ShopMenu shop, ISalable salable)
-    {
-        if (!shop.itemPriceAndStock.TryGetValue(salable, out ItemStockInformation? stock))
-            return null;
-        return stock.Stock == int.MaxValue ? null : stock.Stock;
-    }
-
     internal static string StockText(ShopMenu shop, ISalable salable)
     {
         if (!shop.itemPriceAndStock.TryGetValue(salable, out ItemStockInformation? stock))
@@ -89,19 +77,9 @@ internal static partial class TradeActions
         return stock.Stock == int.MaxValue ? int.MaxValue : stock.Stock;
     }
 
-
-
-
-
-
-
-
-
-
-    private static bool _isStorageShop(ShopMenu shop)
+    private static bool HasStorageShopFlag(ShopMenu shop)
     {
         try { return StorageShopField?.GetValue(shop) is true; }
         catch { return false; }
     }
-
 }

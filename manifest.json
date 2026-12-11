@@ -2,7 +2,7 @@
   "Name": "Agraria OS",
   "Author": "Toz",
   "Version": "0.1.11",
-  "Description": "A compact StardEVE HUD, flat toolbar, Pelicom taskstrip and desktop windows.",
+  "Description": "An EVE-inspired desktop for Stardew Valley with a compact HUD, farm management windows and queued world interactions.",
   "UniqueID": "Toz.AgrariaOS",
   "EntryDll": "AgrariaOS.dll",
   "MinimumApiVersion": "4.4.0",

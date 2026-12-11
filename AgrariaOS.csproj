@@ -3,6 +3,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.artifacts/**;dist/**</DefaultItemExcludes>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Version>0.1.11</Version>
     <EnableHarmony>true</EnableHarmony>
@@ -13,6 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
+    <InternalsVisibleTo Include="AgrariaOS.Checks" />
     <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
     <None Update="LICENSE" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

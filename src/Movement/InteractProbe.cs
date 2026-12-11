@@ -2,11 +2,9 @@ using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Characters;
-using StardewValley.GameData.Crops;
 using StardewValley.Locations;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
-using StardewValley.Tools;
 
 namespace AgrariaOS.Movement;
 
@@ -26,19 +24,6 @@ internal sealed record InteractRequest(ApproachTarget? Move, Func<Point> Tile, F
 /// <summary>Finds interaction targets without triggering side effects.</summary>
 internal static partial class InteractProbe
 {
-
-
-
-    // Overview selects by identity instead of tile hitboxes, which can overlap.
-
-
-
-
-
-    // Use the perimeter even for passable crops/pickups. Native checkAction has a
-    // standing-on-object tool fallback, and trellis crops need an adjacent harvest.
-
-
     internal static InteractRequest? TryResolve(GameLocation location, Farmer farmer, Point clicked, bool includeInRange = false)
     {
         // In-range clicks stay with vanilla so facing, horses and HUD priority are unchanged.

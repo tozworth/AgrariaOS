@@ -83,8 +83,23 @@ internal static class UiText
     }
 
     internal static int LineHeight(float scale)
-        => (int)MathF.Ceiling(Math.Max(Game1.smallFont.LineSpacing,
-            Game1.smallFont.Glyphs.Max(glyph => glyph.Cropping.Height)) * scale) + 2;
+        => LineHeight(Game1.smallFont, scale);
+
+    private static SpriteFont? measuredFont;
+    private static int maxGlyphHeight;
+
+    internal static int LineHeight(SpriteFont font, float scale)
+    {
+        // LineSpacing can change on the same font. Only its glyph metrics are fixed.
+        if (!ReferenceEquals(measuredFont, font))
+        {
+            maxGlyphHeight = 0;
+            foreach (var glyph in font.Glyphs)
+                maxGlyphHeight = Math.Max(maxGlyphHeight, glyph.Cropping.Height);
+            measuredFont = font;
+        }
+        return (int)MathF.Ceiling(Math.Max(font.LineSpacing, maxGlyphHeight) * scale) + 2;
+    }
 
     internal static List<string> Wrap(string text, int width, float scale)
     {

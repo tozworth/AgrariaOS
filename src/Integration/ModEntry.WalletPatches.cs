@@ -11,9 +11,8 @@ namespace AgrariaOS;
 
 public sealed partial class ModEntry
 {
-    private void InstallWalletPatches()
+    private void InstallWalletPatches(Harmony harmony)
     {
-        var harmony = new Harmony(ModManifest.UniqueID);
         MethodBase? moneySetter = (MethodBase?)AccessTools.DeclaredProperty(typeof(Farmer), "_money")?.GetSetMethod()
             ?? AccessTools.Method(typeof(Farmer), "set__money");
         PatchWallet(harmony, "Farmer._money", moneySetter, nameof(WalletMoneyPrefix), nameof(WalletMoneyPostfix));

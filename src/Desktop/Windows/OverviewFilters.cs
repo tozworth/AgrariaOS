@@ -1,24 +1,9 @@
-using AgrariaOS.Configuration;
-using AgrariaOS.Integration;
-using AgrariaOS.Interactions;
-using AgrariaOS.Movement;
-using AgrariaOS.UI;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Buildings;
-using StardewValley.Characters;
-using StardewValley.Locations;
-using StardewValley.Objects;
-using StardewValley.TerrainFeatures;
-using StardewValley.Tools;
-using System.Runtime.CompilerServices;
 
 namespace AgrariaOS.Desktop.Windows;
 
-partial class OverviewWindow : OsWindow
+partial class OverviewWindow
 {
     private static string[] GetTabDefaults(string tabId)
         => tabId == "General" ? GeneralDefaultHidden : Array.Empty<string>();
@@ -89,5 +74,4 @@ partial class OverviewWindow : OsWindow
         HashSet<string> hidden = GetHiddenSet(tabs.SelectedId);
         return hidden.Count == 0 ? rows : rows.Where(row => !hidden.Contains(row.Category)).ToArray();
     }
-
 }

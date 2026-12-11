@@ -1,23 +1,21 @@
-using StardewValley;
+namespace AgrariaOS.UI;
 
-namespace AgrariaOS.Interactions;
-
-// Item identity distinguishes separate stacks of the same item and survives row shifts.
-internal sealed class InventorySelection
+// Row identity distinguishes separate stacks of the same item and survives row shifts.
+internal sealed class RowSelection<TRow> where TRow : class
 {
-    private readonly HashSet<Item> selected = new(ReferenceEqualityComparer.Instance);
-    private Item? anchor;
+    private readonly HashSet<TRow> selected = new(ReferenceEqualityComparer.Instance);
+    private TRow? anchor;
 
     internal int Count => selected.Count;
-    internal bool Contains(Item item) => selected.Contains(item);
-    internal Item[] InSlotOrder(IReadOnlyList<Item> items) => items.Where(selected.Contains).ToArray();
+    internal bool Contains(TRow item) => selected.Contains(item);
+    internal TRow[] InSourceOrder(IReadOnlyList<TRow> items) => items.Where(selected.Contains).ToArray();
 
-    internal Item[] ContextTargets(Item item, IReadOnlyList<Item> items)
+    internal TRow[] ContextTargets(TRow item, IReadOnlyList<TRow> items)
     {
         Refresh(items);
         if (!Contains(item))
             SelectOnly(item);
-        return InSlotOrder(items);
+        return InSourceOrder(items);
     }
 
     internal void Clear()
@@ -26,30 +24,32 @@ internal sealed class InventorySelection
         anchor = null;
     }
 
-    internal void SelectAll(IReadOnlyList<Item> items)
+    internal void SelectAll(IReadOnlyList<TRow> items)
     {
         selected.Clear();
-        foreach (Item item in items)
+        foreach (TRow item in items)
             selected.Add(item);
         anchor = items.Count > 0 ? items[0] : null;
     }
 
-    internal void Refresh(IReadOnlyList<Item> items)
+    internal void Refresh(IReadOnlyList<TRow> items)
     {
         selected.RemoveWhere(item => !items.Any(current => ReferenceEquals(current, item)));
         if (anchor != null && !items.Any(item => ReferenceEquals(item, anchor)))
             anchor = null;
     }
 
-    internal void Click(Item item, IReadOnlyList<Item> items, bool control, bool shift)
+    internal void Click(TRow item, IReadOnlyList<TRow> items, bool control, bool shift)
     {
         Refresh(items);
+        int end = IndexOf(items, item);
+        if (end < 0)
+            return;
         int start = anchor == null ? -1 : IndexOf(items, anchor);
         if (shift && start >= 0)
         {
             if (!control)
                 selected.Clear();
-            int end = IndexOf(items, item);
             for (int i = Math.Min(start, end); i <= Math.Max(start, end); i++)
                 selected.Add(items[i]);
             return;
@@ -67,14 +67,14 @@ internal sealed class InventorySelection
         // The caller collapses it on release if the pointer never started a drag.
     }
 
-    internal void SelectOnly(Item item)
+    internal void SelectOnly(TRow item)
     {
         selected.Clear();
         selected.Add(item);
         anchor = item;
     }
 
-    private static int IndexOf(IReadOnlyList<Item> items, Item target)
+    private static int IndexOf(IReadOnlyList<TRow> items, TRow target)
     {
         for (int i = 0; i < items.Count; i++)
             if (ReferenceEquals(items[i], target))

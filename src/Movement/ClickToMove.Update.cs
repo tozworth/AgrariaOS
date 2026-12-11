@@ -1,8 +1,6 @@
 using Microsoft.Xna.Framework;
 using StardewValley;
-using StardewValley.Pathfinding;
 using StardewValley.Tools;
-using StardewValley.Characters;
 
 namespace AgrariaOS.Movement;
 
@@ -227,7 +225,6 @@ partial class ClickToMove
                         day = Game1.stats.DaysPlayed;
                         repeatTool = action;
                         repeatSwings = 1;
-                        LastDebug = $"Repeat start tool={action.Tool?.Name} target={hit}";
                     }
                 }
             }
@@ -301,5 +298,4 @@ partial class ClickToMove
         arrivedInteractPerform = null;
         arrivedInteractRequest = null;
     }
-
 }

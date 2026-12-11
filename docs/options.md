@@ -1,6 +1,6 @@
 # Options window
 
-The Pelicom Options button uses the vanilla options-tab sprite (`mouseCursors`, 96, 368, 16 × 16). It opens a draggable, resizable desktop window with the usual minimize, restore, close, grouping and per-farmer persistence.
+The gear on the Pelicom rail opens Options. The window supports minimizing, grouping, resizing and per-farmer placement like the other desktop windows.
 
 The left pane uses the shared `TreeView`, starting with **System** for Agraria settings, followed by the categories and localized names from the installed game's `OptionsPage` headers. System contains the Pelicom auto-hide checkbox (saved in config) and position dropdown (Left / Right / Top / Bottom, saved per farmer). Auto-hide slides the rail offscreen after one second away, with a 160 ms eased animation. Hover the outermost two pixels of its screen edge to reveal it; rail presses, icon dragging and desktop context menus keep it open. Presses begun outside the rail do not reveal it while dragging or resizing at an edge. Disabling auto-hide restores the full rail immediately. These controls replace their Pelicom right-click entries; Reset icon order remains there. The right pane shows only the selected category's options, with wheel and thumb scrolling. Vanilla supplies which game settings are available to this player, including host and split-screen restrictions. Returning from a native menu or changing multiplayer context refreshes the available categories.
 
@@ -20,11 +20,7 @@ Checkboxes, dropdowns, sliders, zoom/UI-scale steppers, key bindings and action 
 
 Options tracks keyboard capture intent separately from its dispatcher's `Selected` flag. Vanilla clears that flag during `UpdateOther` outside menus; the desktop restores the subscriber while Options still wants focus. A deliberate desktop blur releases that intent, with dismissal deferred until content clicks can select or cancel the open popup.
 
-## Verification
-
-The release build uses Stardew Valley 1.6.15 and SMAPI 4.5.2. Isolated checks against the compiled mod cover dropdown bounds, long lists, wheel limits, keyboard selection/cancellation, click selection/dismissal, Options capture across vanilla subscriber resets and deliberate blur, and slider endpoints. Text sizing checks use the installed SmallFont assets at 1×, 1.5× and 2× to verify category labels, screenshot buttons, all percentages and the combined minimum width. They do not verify graphics or loaded-save behavior.
-
-After a normal launch:
+## Loaded-save checks
 
 1. Open Options from Pelicom. Confirm System is first; enable auto-hide and check the one-second delay, slide, edge reveal and reversal on all four positions. Drag rail icons and use its context menu; the rail stays open. Move and resize a window flush with the screen bottom, then reveal Pelicom above it and check its icons receive clicks while covered window controls do not. Hidden rail clicks should reach the window. Disable auto-hide while hidden; the rail returns immediately. Reload and check the checkbox and per-farmer position persist. Right-click Pelicom and confirm only Reset icon order remains. Switch categories; resize, move, minimize, restore and group the window. Reload the save and check its placement/open state.
 2. Toggle a gameplay setting, change audio sliders, and select dropdown values. Check the corresponding vanilla menu and persistence after relaunch. Confirm Multiplayer and Screenshot remain fully readable and slider values retain the percent sign, including 55% and 100%.

@@ -1,13 +1,10 @@
 using AgrariaOS.Configuration;
-using AgrariaOS.Hud;
 using AgrariaOS.Integration;
 using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.Characters;
-using StardewValley.GameData.Characters;
 using StardewValley.Menus;
 
 namespace AgrariaOS.Desktop.Windows;
@@ -53,7 +50,7 @@ internal sealed partial class SocialWindow : OsWindow
     protected override void DrawContent(SpriteBatch batch, Rectangle contentBounds, ModConfig config)
     {
         grid.SetRows(GetEntries());
-        Point cursor = new(Game1.getMouseX(ui_scale: true), Game1.getMouseY(ui_scale: true));
+        Point cursor = UiInput.Cursor;
         grid.Draw(batch, contentBounds, grid.GetRowHeight(Game1.smallFont, config.FontScale, IconSize + Padding),
             config, cursor, "No friends yet.");
     }
@@ -84,11 +81,7 @@ internal sealed partial class SocialWindow : OsWindow
         try { openLookup(subject); }
         catch { }
     }
-    internal override void ConfigureColumnVisibility(IEnumerable<string> hiddenColumns, Action<string[]> onChanged)
-        => grid.ConfigureColumnVisibility(hiddenColumns, onChanged);
-
-    internal override void ConfigureColumnWidths(IReadOnlyDictionary<string, int> widths, Action<Dictionary<string, int>> onChanged)
-        => grid.ConfigureColumnWidths(widths, onChanged);
+    internal override IGridColumns Columns => grid;
     internal override ContextMenuItem[]? GetContextMenuItems(Point cursor)
     {
         if (grid.GetHeaderContextMenuItems(cursor) is { } columns)
@@ -146,25 +139,7 @@ internal sealed partial class SocialWindow : OsWindow
     internal override void EndContentDrag() => grid.EndDrag();
     internal override void ReceiveScroll(int delta) => grid.ReceiveScroll(delta);
 
-
-
-
-
-    // Mirrors SocialPage.drawNPCSlot/drawFarmerSlot: datable NPCs (or roommates)
-    // show Single/Dating/Married/etc, farmers always show a status, others stay blank.
-
-
-
-    // Mirrors drawNPCSlot's gift/talk icons: hidden for farmers, children and spouses.
-
-
-
-
-
     private static readonly Color GiftsPartialColor = new(205, 190, 110);
-
-
-
 
     // Mirrors SocialPage.CreateSpriteComponent's mugshot so grid icons match the vanilla tab.
 

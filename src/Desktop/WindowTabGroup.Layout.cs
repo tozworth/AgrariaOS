@@ -1,8 +1,5 @@
 using AgrariaOS.Configuration;
-using AgrariaOS.UI;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using StardewValley;
 
 namespace AgrariaOS.Desktop;
 
@@ -115,5 +112,4 @@ partial class WindowTabGroup
         Bounds = new Rectangle(position.Value, size.Value);
         SyncMembers();
     }
-
 }

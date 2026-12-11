@@ -1,3 +1,4 @@
+using AgrariaOS.Desktop.Windows;
 using AgrariaOS.Configuration;
 using AgrariaOS.Hud;
 using AgrariaOS.UI;
@@ -8,7 +9,7 @@ using StardewValley.Menus;
 
 namespace AgrariaOS.Desktop;
 
-partial class Pelicom : IClickableMenu
+partial class Pelicom
 {
     public override void draw(SpriteBatch b)
     {
@@ -120,30 +121,21 @@ partial class Pelicom : IClickableMenu
             Point position = new(slot.X + (slot.Width - IconSize * IconScale) / 2,
                 slot.Y + (slot.Height - IconSize * IconScale) / 2);
             UiStyle.DrawIcon(batch, Entries[i].Emoji, position, IconScale, config.Opacity);
-            if (i == MailEntryIndex && AgrariaOS.Mail.MailArchive.Active?.UnreadCount > 0)
+            if (Entries[i].WindowId == MailWindow.WindowId && AgrariaOS.Mail.MailArchive.Active?.UnreadCount > 0)
                 UiStyle.DrawIcon(batch, UiStyle.UnreadMailIcon, new Point(slot.Right - 10, slot.Y + 1), 1, config.Opacity);
             bool hasJournalActivity = false;
-            try { hasJournalActivity = i == JournalEntryIndex && hasNewQuestActivity(); }
+            try { hasJournalActivity = Entries[i].WindowId == JournalWindow.WindowId && Game1.player.hasNewQuestActivity(); }
             catch { }
             if (hasJournalActivity)
                 UiStyle.DrawIcon(batch, UiStyle.UnreadMailIcon, new Point(slot.Right - 10, slot.Y + 1), 1, config.Opacity);
-            if ((i == OverviewEntryIndex && isOverviewMinimized()) || (i == MailEntryIndex && isMailMinimized())
-                || (i == JournalEntryIndex && isJournalMinimized())
-                || (i == InventoryEntryIndex && isInventoryMinimized())
-                || (i == LivestockEntryIndex && isLivestockMinimized()) || (i == SocialEntryIndex && isSocialMinimized()) || (i == MiningEntryIndex && isMiningLedgerMinimized())
-                || (i == BundlesEntryIndex && isBundlesMinimized())
-                || (i == WalletEntryIndex && isWalletMinimized())
-                || (i == NotificationsEntryIndex && isNotificationsMinimized())
-                || (i == ChatEntryIndex && isChatMinimized())
-                || (i == NotesEntryIndex && isNotesMinimized())
-                || (i == OptionsEntryIndex && isOptionsMinimized()))
+            if (Entries[i].WindowId is { } windowId && desktop.IsMinimized(windowId))
                 batch.Draw(Game1.staminaRect, horizontal ? new Rectangle(slot.X + 8,
                     edge == PelicomEdge.Top ? slot.Bottom - 2 : slot.Y + 1, SlotHeight - 16, 1)
                     : new Rectangle(edge == PelicomEdge.Left ? slot.X + 1 : slot.Right - 2, slot.Y + 8, 1, SlotHeight - 16),
                     UiStyle.Muted * config.Opacity);
-            if (i == NotificationsEntryIndex && unreadNotifications() > 0)
+            if (Entries[i].WindowId == NotificationsWindow.WindowId && notifications.UnreadCount > 0)
             {
-                int count = Math.Min(99, unreadNotifications());
+                int count = Math.Min(99, notifications.UnreadCount);
                 int width = Utility.getWidthOfTinyDigitString(count, 1f) + 4;
                 Rectangle badge = new(slot.Right - width - 1, slot.Y + 1, width, 11);
                 batch.Draw(Game1.staminaRect, badge, new Color(168, 55, 55) * config.Opacity);
@@ -159,19 +151,19 @@ partial class Pelicom : IClickableMenu
         if (hovered >= 0 && !isDraggingRail)
         {
             string label = Entries[hovered].Label;
-            if (hovered == MailEntryIndex && AgrariaOS.Mail.MailArchive.Active?.UnreadCount > 0)
+            if (Entries[hovered].WindowId == MailWindow.WindowId && AgrariaOS.Mail.MailArchive.Active?.UnreadCount > 0)
                 label += $" ({AgrariaOS.Mail.MailArchive.Active.UnreadCount} unread)";
-            if (hovered == JournalEntryIndex)
+            if (Entries[hovered].WindowId == JournalWindow.WindowId)
             {
                 try
                 {
-                    if (hasNewQuestActivity())
+                    if (Game1.player.hasNewQuestActivity())
                         label += " (!)";
                 }
                 catch { }
             }
-            if (hovered == NotificationsEntryIndex && unreadNotifications() > 0)
-                label += $" ({unreadNotifications()} unread)";
+            if (Entries[hovered].WindowId == NotificationsWindow.WindowId && notifications.UnreadCount > 0)
+                label += $" ({notifications.UnreadCount} unread)";
             tooltipLabel = label;
             tooltipTarget = drawnSlots[hovered];
         }

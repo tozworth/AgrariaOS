@@ -13,7 +13,6 @@ Older recovery bills and individual gift deliveries cannot be recovered from col
 ## Verification
 
 - Build against the installed Stardew 1.6.15 / SMAPI 4.5.2 references.
-- Headless checks under `.artifacts/mail-checks/` cover collection imports, pending mail, repeated deliveries, recovery amounts, vanilla reads, JSON reloads, item serialization and partial claims. They use isolated game state and mailbox/inventory fixtures; they do not verify in-game drawing.
 - In-game: inspect the tree, resizing, sorting and scrolling; open a static letter, a recovery notice and repeated NPC gifts; compare their text and rewards with vanilla.
 - With a full backpack, claim a gift, make room, claim part of a stack, save/reload and finish claiming. Reopening/reclicking must grant no additional items.
 - Read another pending letter at the physical mailbox. Confirm vanilla's UI, item handling and collection entry still work, with one archive entry for that delivery. Toggle F8 and repeat.
